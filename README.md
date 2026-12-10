@@ -1,4 +1,4 @@
-# MeshSolar – all-in-one solar repeater board for RAK3401 + RAK13302 (1 W)
+# MeshSolar – all-in-one solar repeater board for RAK3401 + RAK13302
 
 **Status: design for review. Fully routed in KiCad, DRC clean (0 errors, 0 unconnected), JLCPCB production files included. Not manufactured or tested yet.**
 
@@ -6,11 +6,13 @@ Magyar leírás: [README.hu.md](README.hu.md)
 
 ## Why
 
-Winters in Hungary are bad for solar nodes. The RAK 1 W module is the best radio available, but the factory solar nodes go flat within a few days and cannot really be upgraded: even with a bigger battery, the tiny panel never keeps up. This board replaces the RAK19007 base board and the solar charger with one PCB, built around cheap, common **"18 V" panels** instead of rare and expensive 5–6 V ones.
+Winters in Hungary are bad for solar nodes. The factory solar nodes go flat within a few days and cannot really be upgraded: even with a bigger battery, the tiny panel never keeps up. This board replaces the RAK19007 base board and the solar charger with one PCB, built around cheap, common **"18 V" panels** instead of rare and expensive 5–6 V ones.
+
+**Why the RAK13302?** Not for the power. It is used for its LNA and SAW filter, which in my judgement give much better receive performance than any other module I could find. The module is intended to be **set well below its 1 W maximum, to stay within the legal limit (about 12 dBm in my case; check your local regulations)**. The board can carry the full 1 W, but does not need to.
 
 ## What it is
 
-One 4-layer PCB, 42 × 128 mm. The RAK3401 core and the RAK13302 1 W module (battery-powered version, using its own LNA and SAW filter, no external 5 V needed) plug into WisBlock sockets, no soldering of the modules.
+One 4-layer PCB, 42 × 128 mm. The RAK3401 core and the RAK13302 module (battery-powered version, using its own LNA and SAW filter, no external 5 V needed) plug into WisBlock sockets, no soldering of the modules.
 
 ## Design goals
 
@@ -29,7 +31,8 @@ Not planned: a PoE version (it should be a separate board).
 ## Open questions / review wanted
 
 - RF layout and noise, especially the charger–radio separation.
-- Power path at 1 W transmit (about 1.4–1.9 A from the battery, an estimate): BMS, LVD switch, 5 A fuse, ferrite.
+- Power path: the BMS, LVD switch, 5 A fuse and ferrite are sized for the module's full 1 W transmit (about 1.4–1.9 A from the battery, my estimate, not measured). At the intended low power there is a large margin.
+- Energy budget (battery and panel size for a Hungarian winter) at the low transmit power: not yet calculated or measured.
 - Check the JLCPCB assembly preview: rotation of the two WisBlock sockets (J4, J5) and fuse F2.
 - Anything I got wrong.
 

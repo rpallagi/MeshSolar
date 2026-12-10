@@ -1,5 +1,7 @@
 # MeshSolarAllinOne
 
+> A RAK13302-t a beépített LNA-ja és SAW szűrője miatt használom, nem a teljesítménye miatt: a tervezett adási teljesítmény jóval az 1 W alatt, a jogi határon belül lesz (nálam kb. 12 dBm). Angol leírás: [README.md](README.md)
+
 Egy lapos napelemes MeshCore/Meshtastic node: a Solar MPPT controller PCB v3.5 utódja, amely a RAK19007 alaplapot is kiváltja.
 A RAK modulok (RAK3401 core + RAK13302 1 W rádió) a JLC által beültetett WisBlock-aljzatokba dugva, forrasztás nélkül.
 
