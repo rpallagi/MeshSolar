@@ -452,3 +452,44 @@ ROUTE_KEEPOUTS += [(27.6, 73.0, 29.4, 83.0, [0, 1, 2]), (27.6, 90.0, 29.4, 100.0
 # SW1: a ket "1" pad a kapcsoloban ossze van kotve, a DRC miatt a lapon is
 FIXED_TRACKS += [("RESET", (34.6, 83.725), (40.6, 83.725), 0.25)]
 FAN_REFS = ("J4", "J5")
+
+# ===================== 2026-12-10: EMC kiegeszitesek (Roland jovahagyasa: mindharom) =====================
+# 1. kozos modusu fojto a napelem bemeneten (L3, TAI-TECH ACM3225F2SF-102T15, C356828: 1 kOhm @ 100 MHz, ~1 kOhm 868 MHz-en, 1.5 A, 60 V) az FB2 helyett:
+#    a napelemkabel mindket ere atmegy rajta (J1.1 mar nem kozvetlen GND, hanem PVN). Tekercsek: 1-2 es 4-3 (adatlap); 90 fokkal forgatva a bal oszlop = 1-2, a jobb = 4-3.
+# 2. RC csillapitotag helye a kapcsoloponton (PH - R42 - SNB - C47 - GND), 0402, NINCS beultetve (LCSC nelkul): csak ha a meres csengest mutat.
+# 3. 47 pF C0G az akku-sorkapocs mindket laban a GND fele (C45: BAT, C46: BNEG), kozvetlenul a sorkapocs folott.
+FILTER_LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "forras", "Filter")
+PARTS.pop("FB2")
+PARTS["L3"] = (FILTER_LIB, 'CMC_TAITECH_ACM3225F2SF', 'CMC 1k@100MHz 1.5A ACM3225F2SF-102T15', 'C356828', 14.9, 3.0, 90)
+PARTS["C25"] = PARTS["C25"][:4] + (14.75, 6.05, 0)
+PARTS["R42"] = ('Resistor_SMD', 'R_0402_1005Metric', 'DNP snubber R (2.2-10R)', None, 17.45, 19.9, 270)
+PARTS["C47"] = ('Capacitor_SMD', 'C_0402_1005Metric', 'DNP snubber C (220p-1n 50V C0G)', None, 17.45, 21.9, 270)
+PARTS["C45"] = C06 + ('47pF C0G', 'C1671', 39.5, 41.45, 0)
+PARTS["C46"] = C06 + ('47pF C0G', 'C1671', 39.5, 39.85, 0)
+NETS["GND"].remove(("J1", "1"))
+NETS["PVIN"] = [("J1", "2"), ("L3", "2")]
+NETS["PV"] = [("L3", "1") if p == ("FB2", "1") else p for p in NETS["PV"]]
+NETS["PVN"] = [("J1", "1"), ("L3", "3")]
+NETS["PH"].append(("R42", "1")); NETS["SNB"] = [("R42", "2"), ("C47", "1")]
+NETS["BAT"].append(("C45", "2")); NETS["BNEG"].append(("C46", "2"))
+NETS["GND"] += [("L3", "4"), ("C47", "2"), ("C45", "1"), ("C46", "1")]
+WIDTH["PVN"] = W8
+# kezi utak (az utak.json-ba az emc_modositas.py teszi at; teljes ujrahuzalozasnal a router rogzitett utkent kezeli)
+EMC_TRACKS = [
+    ("PVIN", (12.25, 3.0), (13.25, 2.0), 0.8), ("PVIN", (13.25, 2.0), (13.9, 1.5), 0.8),
+    ("PVN", (8.9, 3.45), (8.9, 1.9), 0.8, 1), ("PVN", (8.9, 1.9), (9.8, 1.0), 0.8, 1), ("PVN", (9.8, 1.0), (16.85, 1.0), 0.8, 1), ("PVN", (16.85, 1.0), (17.25, 1.4), 0.8, 1),
+    ("PVN", (15.9, 1.4), (17.25, 1.4), 0.8),
+    ("PV", (13.9, 4.6), (13.15, 4.8), 0.8), ("PV", (13.9, 4.6), (13.975, 6.05), 0.4), ("PV", (12.9, 5.5), (14.0, 6.0), 0.3, 1),
+    ("GND", (15.9, 4.6), (15.525, 6.05), 0.4), ("GND", (15.525, 6.05), (15.2, 6.9), 0.3),
+    ("PH", (17.45, 18.4), (17.45, 19.42), 0.4), ("SNB", (17.45, 20.38), (17.45, 21.42), 0.3), ("GND", (17.45, 22.38), (17.45, 23.3), 0.3),
+    ("BAT", (38.53, 43.2), (39.3, 43.0), 0.4), ("BAT", (39.3, 43.0), (40.275, 42.0), 0.4), ("BAT", (40.275, 42.0), (40.275, 41.45), 0.4),
+    ("BNEG", (38.53, 46.54), (40.3, 46.54), 0.3), ("BNEG", (40.3, 46.54), (41.1, 45.74), 0.3), ("BNEG", (41.1, 45.74), (41.1, 40.7), 0.3),
+    ("BNEG", (41.1, 40.7), (40.5, 40.1), 0.3), ("BNEG", (40.5, 40.1), (40.275, 39.85), 0.3),
+    ("GND", (38.725, 41.45), (38.725, 39.85), 0.3), ("GND", (38.725, 39.85), (38.725, 38.9), 0.3)]
+EMC_VIAS = [("PVN", (17.25, 1.4), _PV), ("PV", (12.9, 5.5)), ("GND", (15.2, 6.9)), ("GND", (17.45, 23.3)), ("GND", (38.725, 38.9))]
+# a regi huzalozasbol torlendo: (halozat, vegpont) -> minden ut, aminek barmelyik vege itt van; es viak
+EMC_DEL_TRACK_ENDS = [("PVIN", (13.6, 2.0)), ("PVIN", (12.25, 3.0)), ("PV", (13.6, 3.55)), ("PV", (13.15, 4.0)), ("PV", (13.75, 5.7)), ("PV", (14.4, 2.8)), ("GND", (16.6, 1.6))]
+EMC_KEEP_TRACKS = [("PV", (13.15, 4.8), (10.75, 7.2))]
+EMC_DEL_VIAS = [("GND", (16.6, 1.6)), ("PV", (13.75, 5.7)), ("GND", (10.3, 1.3)), ("GND", (17.3, 21.3)), ("GND", (40.7, 40.3)), ("GND", (40.7, 43.3)), ("GND", (40.7, 46.3))]
+FIXED_TRACKS += EMC_TRACKS; FIXED_VIAS += EMC_VIAS
+SILK_TEXT = [(("+", 12.3, 7.3, 0.8, 0) if t_[:3] == ("+", 13.6, 5.2) else t_) for t_ in SILK_TEXT]      # a "+" jel az L3 / C25 padjaira esett

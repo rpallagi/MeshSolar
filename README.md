@@ -24,7 +24,7 @@ flowchart LR
   end
 
   subgraph CHG["Charger zone (shield can)"]
-    PVP["Ferrite + TVS<br/>over-voltage cut-off 29.6 V"]
+    PVP["Common-mode choke + TVS<br/>over-voltage cut-off 29.6 V"]
     UPF["Polyfuse 1.5 A + TVS"]
     MPPT["BQ24650 MPPT charger<br/>~1.5 A, shunt, INA3221 sense"]
   end
@@ -77,7 +77,7 @@ The charger (the only switching converter) is at one end of the board, the radio
 
 ## Design goals
 
-- **Low RF noise for the radio.** The MPPT charger is the only switching converter on the board. It sits under a shield can at the far end from the radio. Solid ground plane (layer 2), GND via fence between the zones, a low-noise 3.3 V LDO (TPS7A2033), ferrite filtering on the module supply, no traces under the radio module.
+- **Low RF noise for the radio.** The MPPT charger is the only switching converter on the board. It sits under a shield can at the far end from the radio. Solid ground plane (layer 2), GND via fence between the zones, a low-noise 3.3 V LDO (TPS7A2033), ferrite filtering on the module supply, no traces under the radio module. Cables are treated as antennas: a common-mode choke (about 1 kΩ at 868 MHz) on both solar wires, 47 pF to ground on both battery terminals, and an unpopulated RC snubber footprint on the switch node in case ringing shows up in measurement.
 - **Battery protection in cold and heat.** Charging only between about 2.5 °C and 42 °C (100 k NTC, onboard or external, selected with a jumper). No NTC connected means no charging, by design.
 - **Real solar panels.** BQ24650 MPPT charger, about 1.5 A. Works with common "18 V" panels (36 cells): Vmp above 17 V, Voc below 29 V (MPPT set to 16.9 V). Over-voltage cut-off at 29.6 V. Panels with 24 V nominal (60/72 cells) do not fit.
 - **USB-C PD, 9 V**, for faster charging, plus USB data to the nRF52840 for firmware flashing and serial console.
@@ -103,7 +103,7 @@ Not planned: a PoE version (it should be a separate board).
 | folder | content |
 |---|---|
 | `nyak/` | the board: KiCad PCB, `jlcpcb/` (Gerber, BOM, CPL) |
-| `elonezetek/` | board renders |
+| `elonezetek/` | board renders (the 3D renders predate the Dec 10 EMC additions; `meshsolar_emc_top_csupasz.png` is the current bare board) |
 | `firmware/` | notes on running MeshCore on this board |
 | `scriptek/` | Python scripts that generate, route and export the board |
 | `forras/` | footprints, socket model, and the earlier v3.5 board this started from |

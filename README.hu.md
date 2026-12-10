@@ -59,6 +59,16 @@ A RAK modulok (RAK3401 core + RAK13302 1 W rádió) a JLC által beültetett Wis
   utófeldolgozás: `python3 scriptek/utak_utofeldolgozas.py nyak/utak.json` (tartólyuk melletti GND viák törlése).
 - Rendelés előtt: a JLC beültetési előnézetben ellenőrizni a J4/J5 aljzat és az F2 forgatását.
 
+## EMC kiegészítések (2026-12-10)
+- Indok: a kábelek (napelem, akku) antennaként kisugározhatják a töltő kapcsolási zaját a rádió antennája mellett; a lapon belüli szűrés ezt nem fogja meg.
+- **L3 közös módusú fojtó** a napelem bemenetén az FB2 ferrit helyett: TAI-TECH ACM3225F2SF-102T15 (C356828), 1 kΩ @ 100 MHz, az adatlap görbéje szerint 868 MHz-en is kb. 1 kΩ, 1,5 A, 60 V.
+  A napelem − ága (J1.1) már nem közvetlen GND, hanem a fojtón át (PVN háló, az alsó rétegen megy a fojtóhoz). Tekercsek: 1–2 és 4–3 (adatlap), saját lábnyom: `forras/Filter.pretty`.
+- **RC csillapítótag helye** a kapcsolóponton (PH – R42 – C47 – GND, 0402, a Q1 és az L1 között): **nincs beültetve**. Csak akkor kell, ha a mérés csengést mutat (kiindulás: 4,7 Ω + 470 pF C0G 50 V).
+- **C45, C46: 47 pF C0G** az akku-sorkapocs + és − lábán a GND felé, a sorkapocs fölött.
+- A meglévő huzalozás megmaradt, csak a három helyen változott (`scriptek/emc_modositas.py`, a kézi utak a `meshsolar_terv.py` végén). DRC: 0 hiba, 0 bekötetlen, ugyanaz a 4 starved_thermal figyelmeztetés.
+- A lap ezen a gépen KiCad 10.0.8-cal (Linux) épült újra; a változatlan lap itt is ugyanazt a DRC-eredményt adta.
+- Rendelés előtt: a JLC előnézetben az L3 forgatását is ellenőrizni (a két tekercs a lap hosszirányában fusson: bal oszlop PVIN→PV, jobb oszlop PVN→GND).
+
 ## Nyitott, megbeszélendő (egyenként)
 1. Tiszta 3.3 V a RAK-nak (kötelező, hiszen a 19007 kimarad) – milyen szabályzó + ferrit.
 2. Külső watchdog (TPL5010) – firmware-módosítást igényel.
