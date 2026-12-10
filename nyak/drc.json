@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-10T09:27:30",
+    "date": "2026-12-10T14:36:45",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -43,15 +43,15 @@
                         "x": 100.5,
                         "y": 100.5
                     },
-                    "uuid": "bbc7cf10-8faa-48a5-91f6-5a6166d6932f"
+                    "uuid": "0af36900-f3e7-40cc-bafa-a1d3476df3e1"
                 },
                 {
-                    "description": "Pad 2 [GND] of C18 on F.Cu",
+                    "description": "Pad 2 [GND] of C23 on F.Cu",
                     "pos": {
-                        "x": 132.775,
-                        "y": 169.3
+                        "x": 134.6,
+                        "y": 122.25
                     },
-                    "uuid": "44d88440-e4ca-4b81-8427-07d8bcfdb9f2"
+                    "uuid": "4eac7053-6cb1-4d91-93ea-dfaf561fff13"
                 }
             ],
             "severity": "error",
@@ -66,15 +66,15 @@
                         "x": 100.5,
                         "y": 100.5
                     },
-                    "uuid": "bbc7cf10-8faa-48a5-91f6-5a6166d6932f"
+                    "uuid": "0af36900-f3e7-40cc-bafa-a1d3476df3e1"
                 },
                 {
-                    "description": "Pad 2 [GND] of C23 on F.Cu",
+                    "description": "Pad 2 [GND] of C18 on F.Cu",
                     "pos": {
-                        "x": 134.6,
-                        "y": 122.25
+                        "x": 132.775,
+                        "y": 169.3
                     },
-                    "uuid": "c8df3d4a-1f50-4385-915c-f87944a6124f"
+                    "uuid": "e0929dfa-f860-4715-bd78-908ed9300716"
                 }
             ],
             "severity": "error",
