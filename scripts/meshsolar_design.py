@@ -389,7 +389,7 @@ SILK_TEXT += [("+", 33.4, 44.0, 0.8, 0), ("-", 33.4, 46.54, 0.8, 0), ("BAT", 32.
 SILK_BACK = [("MeshSolarAllinOne  (BQ24650 MPPT + RAK3401 + RAK13302)\n"
               "SOLAR: 18V panel (Vmp > 17V), Voc < 29V\n"
               "MPPT 16.9V   OVP cut-off 29.6V   USB-C PD 9V\n"
-              "BAT: Li-ion 1S  4.15V  1.5A\n"
+              "BAT: Li-ion 1S  4.15V  1.5A   rev A 2026-12\n"
               "NTC 100k B4250: charge 2.5..42C\n"
               "NTC jumper: 1-2 = onboard, 2-3 = external\n"
               "LOW-VOLT CUTOFF 3.2V off / 3.65V on\n"

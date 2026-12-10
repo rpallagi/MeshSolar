@@ -2,6 +2,8 @@
 
 English description: [README.md](README.md). A mappák és fájlok neve angol (2026-12-10 óta: `pcb/`, `scripts/`, `sources/`, `previews/`; a környezeti változó `PCB_DESIGN`); a scriptek belső megjegyzései és üzenetei magyarok maradtak.
 
+Teendők és az első lapok bemérési listája: [TODO.md](TODO.md) (angolul és magyarul).
+
 > A RAK13302-t a beépített LNA-ja és SAW szűrője miatt használom, nem a teljesítménye miatt: a tervezett adási teljesítmény jóval az 1 W alatt, a jogi határon belül lesz (nálam kb. 12 dBm). Angol leírás: [README.md](README.md)
 
 Egy lapos napelemes MeshCore/Meshtastic node: a Solar MPPT controller PCB v3.5 utódja, amely a RAK19007 alaplapot is kiváltja.

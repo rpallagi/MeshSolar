@@ -104,6 +104,8 @@ Not planned: a PoE version (it should be a separate board).
 - Vias in solder pads: all 182 have been moved beside their pads, so every via hole is at least 0.15 mm from pad copper and covered by solder mask. 168 were moved by `scripts/via_pullout.py`; the last 14 needed nearby traces redrawn by hand (`scripts/via_manual.py`), and C29 moved 0.4 mm. Check with `scripts/via_pad_check.py` (reports 0). The two thermal pads (BQ24650, CH224A) keep their vias on purpose. Plain tented vias are enough; filled vias are no longer needed.
 - `scripts/jlc_rotation_check.py` checks every placement row against the JLCPCB/EasyEDA footprint (source: JLCEDA/EasyEDA official library, https://easyeda.com, https://lceda.cn). All 128 rows pass; the shield has no library footprint.
 - Pinouts were checked against the datasheets of the exact LCSC parts. Nothing has been built or measured yet.
+- Do not accept automatic part substitutions at the assembler; compare any replaced line with the BOM. Running from USB without a battery is not supported.
+- Open items and the first-board bench checklist are in [TODO.md](TODO.md).
 
 ## Folders
 
