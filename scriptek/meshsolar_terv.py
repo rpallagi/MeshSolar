@@ -511,3 +511,8 @@ K_DEL_TRACK_ENDS = [("3V3", (9.95, 36.9)), ("3V3", (5.55, 36.6)), ("CC2", (27.5,
 K_DEL_VIAS = [("3V3", (5.55, 36.6)), ("CC2", (27.5, 14.25)), ("CC2", (28.6, 21.15))]
 EMC_TRACKS += K_TRACKS; EMC_DEL_TRACK_ENDS += K_DEL_TRACK_ENDS; EMC_DEL_VIAS += K_DEL_VIAS
 FIXED_TRACKS += K_TRACKS
+
+# ===================== 2026-12-10 (3): via nem kerulhet forrasztott padra =====================
+# A router (nyak_router.py NOVIA) a furat szelet legalabb ennyire tartja minden felso SMD padtol: a via igy a forrasztasgatlo maszk ala kerul (maszknyilas = pad + 0.05).
+NOVIA_MARGIN = 0.15
+NOVIA_SKIP = [("U1", "17"), ("U8", "11")]         # hutopad (EP): a labnyom sajat hovezeto furatai / szandekos

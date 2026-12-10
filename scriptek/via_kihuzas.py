@@ -1,6 +1,6 @@
 """Via-k kihuzasa a forrasztopadokbol (2026-12-10). A router a padot hasznalta via-helynek: a nyitott furat beultetesnel elszivja a forraszt.
 Ez az utofeldolgozo minden olyan viat, amelynek furata SMD padra vagy annak maszknyilasara esik, a legkozelebbi szabad helyre tesz a pad melle
-(a furat szele legalabb 0.25 mm-re a pad szeletol -> a via maszk ala kerul), es rovid csonkkal koti vissza: a felso retegen a padhoz, a tobbi retegen
+(a furat szele legalabb 0.15 mm-re a pad szeletol -> a via maszk ala kerul; ha maskepp nem fer el, 0.5 mm-es viaval), es rovid csonkkal koti vissza: a felso retegen a padhoz, a tobbi retegen
 az ott vegzodo utakhoz. Minden retegen tavolsag-ellenorzes (0.2 mm), furat-furat 0.25 mm. Ismetelve nem valtoztat.
 Futtatas (a lap megepitese utan, mert a padok alakjat a .kicad_pcb-bol veszi):
   NYAK_TERV=meshsolar_terv python3 via_kihuzas.py ../nyak        -> ../nyak/utak.json modosul; utana nyak_epit ujra
@@ -12,7 +12,7 @@ import pcbnew
 from shapely.geometry import Point, LineString, Polygon, box
 from shapely.strtree import STRtree
 D = sys.argv[1]; O = 100.0; W, H = _T.BOARD
-CLR, H2H, MASK = 0.2, 0.25, 0.25                 # rez-rez, furat-furat, furat szele a pad szeletol
+CLR, H2H, MASK = 0.2, 0.25, 0.15                 # rez-rez, furat-furat, furat szele a pad szeletol
 SKIP_PADS = {("U8", "11"), ("U1", "17")}          # hutopad alatti via: szandekos (hoelvezetes)
 EPS = -0.02                                      # tartalek a kor-kozelites es a kerekites miatt (a DRC pontosan 0.2-nel mar hibat jelez)
 b = pcbnew.LoadBoard(os.path.join(D, _T.NAME + ".kicad_pcb"))
@@ -70,8 +70,10 @@ def clear_shape(shape, layers, net, objs, tree, clr=CLR):
             if g.distance(shape) < clr - EPS: return False
     return True
 
-def try_move(i, hit):
-    v = J["vias"][i]; net = v["net"]; p = tuple(v["p"]); d = v.get("d", _T.VIA_D); dr = v.get("drill", _T.VIA_DRILL); R, r = d / 2, dr / 2
+def try_move(i, hit, small=False):
+    v = J["vias"][i]; net = v["net"]; p = tuple(v["p"]); d = v.get("d", _T.VIA_D); dr = v.get("drill", _T.VIA_DRILL)
+    if small and d <= 0.6: d = 0.5                 # JLC: 0.5 / 0.3 mm via meg felar nelkul gyarthato
+    R, r = d / 2, dr / 2
     objs = all_obj(skip_via=i); tree = STRtree([o[2] for o in objs])
     node = {}                                    # reteg -> az itt vegzodo utak szelessege
     for t in J["tracks"]:
@@ -82,12 +84,15 @@ def try_move(i, hit):
     from shapely.ops import nearest_points
     p0 = nearest_points(inner, Point(p))[0]; p0 = (round(p0.x, 3), round(p0.y, 3))      # a felso csonk kezdopontja a padon belul
     in_keep = [k for k, (g, Ls) in enumerate(KEEP) if g.contains(Point(p))]
+    old_disc = Point(p).buffer(v.get("d", _T.VIA_D) / 2 - 0.01); exempt = pg.union(old_disc)
     best = None; sites = 0
     def path(a, q, w, L):
         """a -> q a megadott retegen: egyenes, vagy egy toressel (a koztes pont a kezdopont koruli gyurukon)"""
         def free(pts):
             s = LineString(pts).buffer(w / 2)
             if not BOARD_OK.contains(s): return False
+            s = s.difference(exempt if L == 0 else old_disc)      # a sajat pad / a regi via rezen belul eddig is rez volt: ott nem kell ujra merni
+            if s.is_empty: return True
             if not clear_shape(s, {L}, net, objs, tree): return False
             if net != "GND" and L in (1, 2) and any(g.intersects(s) and k not in in_keep and L in Ls for k, (g, Ls) in enumerate(KEEP)): return False
             return True
@@ -98,7 +103,7 @@ def try_move(i, hit):
                 if math.dist(m, q) < 0.2: continue
                 if free([a, m, q]): return [a, m, q]
         return None
-    for rad in [x * 0.05 for x in range(8, 71)]:
+    for rad in [x * 0.05 for x in range(8, 91)]:
         for ang in range(0, 360, 15):
             q = (round(p[0] + rad * math.cos(math.radians(ang)), 3), round(p[1] + rad * math.sin(math.radians(ang)), 3)); Q = Point(q)
             if not BOARD_OK.contains(Q.buffer(R)): continue
@@ -114,7 +119,7 @@ def try_move(i, hit):
                 if kind == "via" and n == net and g.centroid.distance(Q) < _T.VIA_D + 0.05: ok = False; break
             if not ok: continue
             sites += 1
-            if sites > 60: break
+            if sites > 400: break
             segs = []
             wf = min(max(node.get(0, [0.3 if d < 0.8 else 0.5])), 0.8)
             for w_try in ([wf, 0.25, 0.2] if wf > 0.25 else [wf, 0.2]):
@@ -130,8 +135,9 @@ def try_move(i, hit):
                 else: ok = False; break
             if not ok: continue
             best = (q, segs); break
-        if best or sites > 60: break
-    if best is None: print(f"  (nincs megoldas: {net} {p} {own[0]}.{own[1]}; szabad via-hely: {sites}; retegek: {sorted(node)})")
+        if best or sites > 400: break
+    if best is not None and small and d == 0.5: best = (best[0], best[1], 0.5)
+    if best is None and small: print(f"  (nincs megoldas: {net} {p} {own[0]}.{own[1]}; szabad via-hely: {sites}; retegek: {sorted(node)})")
     return best, own
 
 moved, failed = [], []
@@ -141,11 +147,13 @@ for _round in range(3):
     progress = False
     for i, hit in off:
         res, own = try_move(i, hit)
+        if res is None: res, own = try_move(i, hit, small=True)
         v = J["vias"][i]
         if res is None:
             if _round == 2: failed.append((v["net"], v["p"], own[0] + "." + own[1]))
             continue
-        q, segs = res; moved.append((v["net"], tuple(v["p"]), q, own[0] + "." + own[1]))
+        if len(res) == 3: v["d"], v["drill"] = 0.5, 0.3
+        q, segs = res[0], res[1]; moved.append((v["net"], tuple(v["p"]), q, own[0] + "." + own[1]))
         v["p"] = list(q); VOBJ[i] = via_obj(v)
         for s in segs: J["tracks"].append(s); TOBJ.append(trk_obj(s))
         progress = True

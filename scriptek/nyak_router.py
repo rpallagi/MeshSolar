@@ -46,6 +46,15 @@ for p in J["pads"]:
     iy0, iy1, ix0, ix1 = rect_cells(p["x0"], p["y0"], p["x1"], p["y1"])
     for L in PL(p): cu[L, iy0:iy1 + 1, ix0:ix1 + 1] = nid
     pads_by[(p["ref"], p["num"])] = p
+# 2026-12-10: via ne keruljon forrasztott SMD padra (a nyitott furat elszivja a forraszt): a furat szele legalabb NOVIA_M mm-re minden felso SMD padtol
+NOVIA_M = getattr(_T, "NOVIA_MARGIN", 0.25); NOVIA_SKIP = set(getattr(_T, "NOVIA_SKIP", []))
+_pm = np.zeros((NY, NX), bool)
+for p in J["pads"]:
+    if p["th"] or p.get("bot") or not p["num"] or p["ref"].startswith(("FID", "TP")) or (p["ref"], p["num"]) in NOVIA_SKIP: continue
+    iy0, iy1, ix0, ix1 = rect_cells(p["x0"], p["y0"], p["x1"], p["y1"]); _pm[iy0:iy1 + 1, ix0:ix1 + 1] = True
+_pd = distance_transform_edt(~_pm) * G
+def novia(drill): return _pd < drill / 2 + NOVIA_M + 0.5 * G
+NOVIA = novia(getattr(_T, "VIA_DRILL", 0.3)); NOVIA_P = novia(PVIA[1]) if PVIA else NOVIA
 def paint_seg(L, a, b, hw, nid):
     (x0, y0), (x1, y1) = a, b
     iy0, iy1, ix0, ix1 = rect_cells(min(x0, x1) - hw, min(y0, y1) - hw, max(x0, x1) + hw, max(y0, y1) + hw)
@@ -172,6 +181,7 @@ def route_net(net):
         if power and OUTER_ONLY_POWER and NL > 2: legal[2:] = False     # teljesitmenyag nem valt reteget (egy via ~1 A)
         own = (cu == nid)                                   # a sajat (rogzitett) rez a tiltott teruleten is jarhato (pl. aljzat-legyezo)
         legal &= ~(KO2 & ~own); vlegal = vlegal & ~KO2.any(axis=0)
+        vlegal = vlegal & ~(NOVIA_P if (power and PVIA and wc >= MED_W) else NOVIA)
         for v in FIXED_VIAS:                                # a tiltott teruleten csak a meglevo sajat via valthat reteget
             if v[0] == net: vlegal[int(round(v[1][1] / G)), int(round(v[1][0] / G))] = True
         goals = pad_cells(p, PL(p))
@@ -238,17 +248,20 @@ def gnd_vias():
         done_gnd.append(p)
         vl = legal_map(nid, VIA_D / 2); legal = legal_map(nid, DEFAULT_W / 2)
         best = None
-        for r in np.arange(0.6, 2.6, 0.1):
+        for r, strict in [(r, True) for r in np.arange(0.6, 3.6, 0.1)] + [(r, False) for r in np.arange(0.0, 2.6, 0.1)]:   # ha a pad mellett sehol nem fer el: a padba (kiirva)
             for a in np.linspace(0, 2 * math.pi, 48, endpoint=False):
                 x, y = p["cx"] + r * math.cos(a), p["cy"] + r * math.sin(a)
                 ix, iy = int(round(x / G)), int(round(y / G))
-                if not (0 <= ix < NX and 0 <= iy < NY) or not vl[:, iy, ix].all(): continue
+                if not (0 <= ix < NX and 0 <= iy < NY) or not vl[:, iy, ix].all() or (strict and NOVIA[iy, ix]): continue
                 # egyenes ut a pad kozeperol
                 n = max(2, int(r / G * 1.5)); good = True
                 for t in np.linspace(0, 1, n):
                     jx, jy = int(round((p["cx"] + t * (x - p["cx"])) / G)), int(round((p["cy"] + t * (y - p["cy"])) / G))
                     if not (legal[0, jy, jx] or cu[0, jy, jx] == nid): good = False; break
-                if good: best = (ix * G, iy * G); break
+                if good:
+                    best = (ix * G, iy * G)
+                    if not strict: print("  GND via PADBAN marad:", ref, num)
+                    break
             if best: break
         if best is None: print("  nincs GND via:", ref, num); ok = False; continue
         tracks.append(dict(a=(round(p["cx"], 3), round(p["cy"], 3)), b=(round(best[0], 3), round(best[1], 3)), w=0.3, layer=0, net="GND"))
@@ -293,7 +306,7 @@ def preroute():
         for v in r["vias"]:
             if v["net"] != net: continue
             p = (v["p"][0] + dx, v["p"][1] + dy); iy, ix = int(round(p[1] / G)), int(round(p[0] / G))
-            if not vm[:, iy, ix].all(): n_skip += 1; continue
+            if not vm[:, iy, ix].all() or NOVIA[iy, ix]: n_skip += 1; continue
             vias.append(dict(p=p, net=net))
             for L in LAYERS: paint_disc(L, p, VIA_D / 2, nid)
     print(f"atvett szakaszok: {n_ok}, kihagyva (utkozes): {n_skip}")
@@ -328,7 +341,7 @@ def stitch():
         for y in np.arange(inset + inner, H - inset - 1e-6, inner): pts.append((x, y))
     for (x, y) in pts:
         ix, iy = int(round(x / G)), int(round(y / G))
-        if not vl[:, iy, ix].all(): continue
+        if not vl[:, iy, ix].all() or NOVIA[iy, ix]: continue
         if any(math.hypot(v["p"][0] - ix * G, v["p"][1] - iy * G) < 1.2 for v in vias): continue    # mas via (GND is) ne legyen kozel
         vias.append(dict(p=(round(ix * G, 3), round(iy * G, 3)), net="GND")); n += 1
         for L in LAYERS: paint_disc(L, (ix * G, iy * G), VIA_D / 2, nid)
