@@ -81,6 +81,8 @@ def _objs(win):
 
 def route(net, A, B, w=0.2, via_d=0.5, margin=3.0, g=0.05, layers=(0, 1, 2), via_cost=1.5, lcost=(1.0, 1.25, 1.15), verbose=True):
     """A = (x, y, reteg) -> B = (x, y, reteg). A talalt utat es viakat hozzaadja a huzalozashoz. Kivetelt dob, ha nincs ut."""
+    plane = B is None                              # B = None: a legkozelebbi szabad via-helyig megy, es oda viat tesz (GND: a belso sikra kot)
+    if plane: B = A
     (ax, ay, La), (bx, by, Lb) = A, B; R, r = via_d / 2, 0.15
     x0, x1 = max(0.0, min(ax, bx) - margin), min(W, max(ax, bx) + margin); y0, y1 = max(0.0, min(ay, by) - margin), min(H, max(ay, by) + margin)
     nx, ny = int(round((x1 - x0) / g)) + 1, int(round((y1 - y0) / g)) + 1
@@ -109,20 +111,23 @@ def route(net, A, B, w=0.2, via_d=0.5, margin=3.0, g=0.05, layers=(0, 1, 2), via
     for L in layers: site &= ~blocked[L] | True     # (a via helyen a csatlakozo ut ugyis szabad cellan megy)
     ia, ja = int(round((ay - ys[0]) / g)), int(round((ax - xs[0]) / g)); ib, jb = int(round((by - ys[0]) / g)), int(round((bx - xs[0]) / g))
     blocked[La][ia, ja] = False; blocked[Lb][ib, jb] = False
+    if plane: site &= ~mask([o[2] for o in objs if o[1] == net and o[3] == "smd"], r + MASK + 0.02)
     dist = {L: np.full(X.shape, np.inf) for L in layers}; prev = {}; dist[La][ia, ja] = 0.0; hq = [(0.0, La, ia, ja)]
     MOV = ((1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0), (1, 1, 1.4142), (1, -1, 1.4142), (-1, 1, 1.4142), (-1, -1, 1.4142))
     found = False
     while hq:
         d0, L, i, j = heapq.heappop(hq)
         if d0 > dist[L][i, j]: continue
-        if (L, i, j) == (Lb, ib, jb): found = True; break
+        if plane:
+            if site[i, j]: found = True; ib, jb = i, j; bx, by = float(xs[j]), float(ys[i]); break
+        elif (L, i, j) == (Lb, ib, jb): found = True; break
         bl = blocked[L]; dl = dist[L]; lc = lcost[L] * g
         for di, dj, c in MOV:
             i2, j2 = i + di, j + dj
             if 0 <= i2 < ny and 0 <= j2 < nx and not bl[i2, j2]:
                 nd = d0 + c * lc
                 if nd < dl[i2, j2] - 1e-9: dl[i2, j2] = nd; prev[(L, i2, j2)] = (L, i, j); heapq.heappush(hq, (nd, L, i2, j2))
-        if site[i, j]:
+        if site[i, j] and not plane:
             for L2 in layers:
                 if L2 != L and not blocked[L2][i, j]:
                     nd = d0 + via_cost
@@ -146,6 +151,7 @@ def route(net, A, B, w=0.2, via_d=0.5, margin=3.0, g=0.05, layers=(0, 1, 2), via
             if abs((xb - xa) * (yc - yb) - (yb - ya) * (xc - xb)) > 1e-6: simp.append(pts[k])
         if len(pts) > 1: simp.append(pts[-1])
         if len(simp) > 1: trk(net, L, w, *simp); nseg += len(simp) - 1
+    if plane: vias.append((round(bx, 3), round(by, 3)))
     for p in vias: via(net, p, via_d)
     if verbose: print(f"  {net}: {A} -> {B}: {nseg} szakasz, {len(vias)} via {vias}, retegek {[L for L, _ in runs]}")
     return runs, vias

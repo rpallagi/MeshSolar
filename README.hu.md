@@ -94,6 +94,16 @@ Elvégezve, eredménnyel:
   - **MPPT más panelhez:** JP3 forrasztható átkötés az alsó oldalon. Nyitva: 16,9 V („12 V-os”, 36 cellás panelek). „6V” oldal összeforrasztva: kb. 5,6 V (6 V-os panelek). „9V” oldal összeforrasztva: kb. 9,0 V (9 V-os panelek). A kettőt egyszerre nem szabad zárni.
   - Új alkatrészek: R44–R47 (10 Ω), C48, C49 (1 µF), R43 (200 kΩ), R48 (510 kΩ), mind 0402. Számolt értékek, mérés még nincs.
 
+- **Bevált gyakorlat szerinti pótlások (2026-12-10, mind a hét; számolt értékek, mérés még nincs):**
+  - **Töltő letiltása a vezérlőből:** Q10 (RUM002N02) az MPPSET lábat GND-re húzza, ha a WisBlock IO7 (mag aljzat 24-es láb, CHGOFF) magas. R49 100 kΩ lehúzó: ha a láb lebeg vagy a firmware nem kezeli, a töltés engedélyezve marad. Ezzel megszüntethető a szürkületi 6–7 mA fogyasztás, és távolról újraindítható a beragadt töltő (firmware kell hozzá).
+  - **Töltőállapot:** STAT1 / STAT2 az alsó oldalon „ST1” / „ST2” mérőponton (nyitott kollektoros, aktív = GND; felhúzó nincs a lapon).
+  - **Panelfeszültség-osztó (R34/R35)** a D1 elé került (PV): éjjel nem fogyaszt az akkuról. A mért érték így a panel kapocsfeszültsége.
+  - **C50 100 nF** az MPPSET lábon, a töltő IC mellett.
+  - **Külső NTC kapocs védelme:** R52 1 kΩ sorosan + D9 (PESD5V0S1BL) a GND felé. Az 1 kΩ kb. 0,3 °C hibát ad 45 °C-nál (számolt).
+  - **NTC-ablak:** R9 39 kΩ, R10 160 kΩ → töltés kb. 2 °C és 45 °C között (visszakapcsol kb. 43 °C-nál). Hátoldali felirat frissítve.
+  - **Mag aljzat 2-es láb** (második VBAT érintkező) bekötve.
+  - A fölöslegessé vált PVD vezetékág törölve. DRC: 0 bekötetlen, csak a régi starved_thermal. 142 beültetési sor, mind egyezik a JLC lábnyommal (az árnyékolót szemre kell nézni).
+
 - **Gyártás előtti átnézés (2026-12-10), mások valós hibái alapján** (TI fórum, RAK fórum, MeshCore / Meshtastic hibajegyek, JLCPCB leírások; részletek a `TODO.md`-ben):
   - **RAK13302 3,3 V-os táplába:** a RAK adatlap-táblázata szerint a WisIO 6-os láb a táp (5 = NC), a korábban használt kapcsolási rajz szerint az 5-ös. Eddig csak az 5-ös volt bekötve; most mindkettő 3,3 V-on van. A mag aljzatán a 6-os (3V3) és a 3-as (GND) is bekötve.
   - **Q3 → WST03P06, D1 → SS34:** kisebb feszültségesés a töltő előtt, főleg 6 V / 9 V-os panelnél. Lábnyom változatlan.

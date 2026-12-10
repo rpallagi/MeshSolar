@@ -552,3 +552,31 @@ NETS["3V3R"].append(("J5", "6")); NETS["3V3C"].append(("J4", "6")); NETS["GND"].
 #    Q3 -> WST03P06 (60 V, 110 mOhm @ 10 V), D1 -> SS34 (40 V, 0,55 V @ 3 A; zaroiranyban legfeljebb az USB 9 V-ja jut ra). Labkiosztas / tok azonos.
 PARTS["Q3"] = PARTS["Q3"][:2] + ("WST03P06", "C105166") + PARTS["Q3"][4:]
 PARTS["D1"] = PARTS["D1"][:2] + ("SS34", "C8678") + PARTS["D1"][4:]
+
+# ===================== 2026-12-10 (6): bevett gyakorlat szerinti kiegeszitesek (Roland: "mindet") =====================
+# 1. Tolto tiltasa a firmware-bol: Q10 N-FET az MPPSET-et a GND-re huzza (< 75 mV = toltes tiltva, a BQ24650 alvo aramra all: TI SLVA829).
+#    Kapu: WisBlock IO7 (mag aljzat 24), R49 100k lehuzassal -> ha a lab lebeg vagy az MCU nem kap tapot, a toltes ENGEDELYEZVE van.
+# 2. STAT1 / STAT2 (nyitott kollektoros) tesztpont az also oldalon (TP14, TP15): aktiv = GND-re zar.
+# 3. Napelemfeszultseg-oszto (R34 / R35) a D1 ELE (PV): ejjel nem fogyaszt az akkubol (eddig ~0,4 mA a PVD-n at).
+# 4. C50 100 nF az MPPSET-en (zajszures, TI E2E ajanlas).
+# 5. Kulso NTC kapocs vedelme: R52 1k sorosan + D9 ESD dioda (5 nA szivargas) a kapocsnal.
+# 6. NTC ablak: R9 47k -> 39k, R10 220k -> 160k: hideg 1,7 C, meleg leallas 45,6 C (ujraindulas 42,6 C). Li-ion toltes: 0..45 C.
+# 7. Mag aljzat 2-es lab (VBAT) bekotve.
+PARTS["Q10"] = ('Package_TO_SOT_SMD', 'SOT-723', 'RUM002N02 N-FET', 'C250130', 22.4, 38.5, 180)
+PARTS["R49"] = R04 + ('100k 1%', 'C25741', 22.4, 40.0, 180)
+PARTS["C50"] = C04 + ('100nF 16V', 'C1525', 11.05, 33.3, 0)
+PARTS["R52"] = R04 + ('1k 1%', 'C11702', 32.4, 53.15, 270)
+PARTS["D9"] = ('Diode_SMD', 'D_SOD-882', 'PESD5V0S1BL', 'C84374', 32.5, 51.25, 270)
+PARTS["TP14"] = TPF + ("STAT1", None, 11.2, 31.2, 0); PARTS["TP15"] = TPF + ("STAT2", None, 13.65, 32.5, 0); BOTTOM |= {"TP14", "TP15"}
+PARTS["R9"] = PARTS["R9"][:2] + ('39k', 'C23153') + PARTS["R9"][4:]
+PARTS["R10"] = PARTS["R10"][:2] + ('160k', 'C22813') + PARTS["R10"][4:]
+NETS["MPPSET"] += [("C50", "1"), ("Q10", "3")]
+NETS["CHGOFF"] = [("J4", "24"), ("Q10", "1"), ("R49", "1")]
+NETS["GND"] += [("C50", "2"), ("Q10", "2"), ("R49", "2"), ("D9", "2")]
+NETS["STAT1"] = [("U1", "3"), ("TP14", "1")]; NETS["STAT2"] = [("U1", "5"), ("TP15", "1")]
+NETS["TSX"].remove(("J3", "1")); NETS["TSX"].append(("R52", "2")); NETS["TSXT"] = [("J3", "1"), ("D9", "1"), ("R52", "1")]
+NETS["PVD"].remove(("R34", "1")); NETS["PV"].append(("R34", "1"))
+NETS["OUTF"].append(("J4", "2"))
+SILK_BACK = [(SILK_BACK[0][0].replace("charge 2.5..42C", "charge 2..45C"), 21.0, 24.4, 0.8)] + SILK_BACK[1:] + [("ST1", 9.1, 31.2, 0.8), ("ST2", 15.7, 32.5, 0.8)]
+SILK_BACK = [(SILK_BACK[0][0].replace("MPPT 16.9V (JP3: 9V / 5.6V)  OVP cut-off 29.6V   USB-C PD 9V", "MPPT 16.9V (JP3: 9V / 5.6V)  OVP 29.6V  USB-C 9V"),) + SILK_BACK[0][1:]] + SILK_BACK[1:]
+SILK_TEXT = [(("NTC", 33.9, 52.3, 0.8, 90) if t_[0] == "NTC" else t_) for t_ in SILK_TEXT]

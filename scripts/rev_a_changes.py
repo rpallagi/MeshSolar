@@ -46,4 +46,47 @@ if not any(t["net"] == "I2P" for t in LR.S["J"]["tracks"]):
 if not LR.has_trk("3V3R", F_, (29.775, 92.0), (27.225, 92.0)):
     trk("3V3R", F_, 0.2, (29.775, 92.0), (27.225, 92.0)); trk("3V3C", F_, 0.2, (29.775, 75.0), (27.225, 75.0))
     trk("GND", F_, 0.2, (29.775, 74.6), (29.3, 74.6), (28.875, 74.076))
+# --- (3) bevett gyakorlat szerinti kiegeszitesek (meshsolar_design.py, 2026-12-10 (6))
+if not any(t["net"] == "CHGOFF" for t in LR.S["J"]["tracks"]):
+    J = LR.S["J"]
+    # R34 a PV-re: a PVD In2 ag (csak az R34-et taplalta) atnevezve, a felso vege a PV-re kotve
+    rm_trk("PVD", I_, (7.45, 33.5), (7.45, 44.8)); rm_trk("PVD", F_, (7.15, 33.2), (7.45, 33.5)); rm_via("PVD", (7.45, 33.5))
+    todo = [(7.45, 44.8)]; seen = []
+    while todo:
+        p = todo.pop()
+        if any(LR.near(p, q) for q in seen): continue
+        seen.append(p)
+        for t in J["tracks"]:
+            if t["net"] == "PVD" and (LR.near(t["a"], p) or LR.near(t["b"], p)): t["net"] = "PV"; todo += [tuple(t["a"]), tuple(t["b"])]
+        for v in J["vias"]:
+            if v["net"] == "PVD" and LR.near(v["p"], p): v["net"] = "PV"
+    rm_trk("PVD", F_, (13.4, 13.7), (13.4, 13.85), (14.1, 14.55), (14.1, 15.8), (11.95, 17.95), (11.65, 17.95), (10.95, 18.65), (10.95, 22.05), (9.3, 23.7)); rm_trk("PVD", I_, (9.3, 23.7), (7.8, 25.2)); rm_trk("PVD", F_, (7.8, 25.2), (7.8, 28.7), (7.15, 29.35), (7.15, 33.2))
+    rm_via("PVD", (9.3, 23.7)); rm_via("PVD", (7.8, 25.2))
+    print("  R34 ag atnevezve PV-re,", len(seen), "csomopont")
+    trk("PV", I_, 0.2, (6.15, 33.0), (7.45, 34.3), (7.45, 44.8)); LR.via("PV", (6.15, 33.0), 0.5)
+    # C50 az MPPSET-en
+    route("MPPSET", (10.57, 33.3, F_), (8.9, 33.3, F_)); route("GND", (11.53, 33.3, F_), None)
+    # NTC kapocs: D9 + R52
+    rm_trk("TSX", F_, (37.05, 60.9), (37.05, 51.85), (37.8, 51.1))
+    route("TSXT", (32.5, 50.925, F_), (37.7, 51.3, F_)); route("TSXT", (32.4, 52.64, F_), (32.5, 50.925, F_))
+    route("GND", (32.5, 51.575, F_), None); route("TSX", (32.4, 53.66, F_), (37.05, 60.9, F_))
+    # mag aljzat 2-es lab
+    rm_trk("GND", F_, (29.15, 73.6), (29.15, 73.53), (28.875, 74.076)); rm_trk("GND", F_, (29.775, 74.6), (29.3, 74.6), (28.875, 74.076)); rm_via("GND", (28.875, 74.076))
+    trk("GND", F_, 0.3, (29.56, 73.2), (28.45, 73.2)); trk("GND", F_, 0.2, (29.775, 74.6), (27.225, 74.6)); trk("OUTF", F_, 0.2, (29.775, 74.2), (27.225, 74.2))
+    # STAT tesztpontok
+    route("STAT1", (12.3, 30.555, F_), (11.2, 31.2, B_)); 
+    # a STAT2 (5-os lab) kivezetesehez a VREF ag atrakva: a 7-es labrol egyenesen le a viahoz, az R9 az In2-n at kapja
+    rm_trk("VREF", F_, (13.75, 32.35), (13.75, 32.65), (11.9, 34.5)); rm_trk("VREF", F_, (13.15, 33.25), (14.1, 34.2))
+    trk("VREF", F_, 0.2, (14.25, 32.35), (14.25, 34.05), (14.1, 34.2))
+    route("STAT2", (13.25, 32.0, F_), (13.65, 32.5, B_))
+    route("VREF", (11.575, 34.9, F_), (14.1, 34.2, I_))
+    # Q10 / R49
+    trk("CHGOFF", F_, 0.2, (22.975, 38.9), (22.91, 40.0))
+    route("MPPSET", (21.825, 38.5, F_), (9.825, 39.2, F_))
+    route("GND", (22.975, 38.1, F_), None); route("GND", (21.89, 40.0, F_), None)
+    # kivezetes a mag aljzat 24-es labarol (IO7) a legyezo ket aga kozott, majd via
+    trk("CHGOFF", F_, 0.2, (27.225, 78.6), (26.82, 78.6)); trk("CHGOFF", F_, 0.2, (26.82, 78.6), (26.02, 77.8)); trk("CHGOFF", F_, 0.2, (26.02, 77.8), (25.4, 77.8))
+    LR.via("CHGOFF", (25.4, 77.8), 0.5)
+    try: route("CHGOFF", (22.91, 40.0, F_), (25.4, 77.8, B_))
+    except RuntimeError: route("CHGOFF", (22.91, 40.0, F_), (25.4, 77.8, I_))
 LR.save()

@@ -50,24 +50,30 @@ Fixed on the board:
 - [x] Voltage drop in front of the charger for 6 V / 9 V panels: Q3 SI2309CDS (450 mΩ) -> WST03P06 (110 mΩ), D1 SS210 -> SS34. Same footprints.
 
 Known behaviour, not changed (check on the first board):
-- BQ24650 draws about 6-7 mA from the battery while the panel voltage is between the battery voltage and the MPPT set-point (dawn, dusk, snow on the panel). Source: TI SLVA829. Fix for a later revision: a transistor on MPPSET driven by the MCU.
+- BQ24650 draws about 6-7 mA from the battery while the panel voltage is between the battery voltage and the MPPT set-point (dawn, dusk, snow on the panel). Source: TI SLVA829. Rev A has the transistor (Q10, IO7 high = charger off); firmware has to use it.
 - DW01A may keep the battery disconnected after the battery is first connected. It wakes up when a charger appears: plug in USB-C PD or put the panel in light.
 - The charger "oscillates" on the bench without a real battery (battery detection). Test with a real cell.
 - A blinking or stuck charger after a very deep discharge clears itself at the next night/day cycle (30 min precharge timer). The low-voltage cut-off (3.19 V) keeps the load from holding the cell under the 3.07 V precharge threshold.
-- MPPSET is a high-impedance node. If the panel voltage hunts under charge, solder 100 nF across R2.
+- MPPSET is a high-impedance node. Rev A has 100 nF (C50) on it.
 - nRF52 boards without an under-voltage cut-off often do not restart after a brown-out (MeshCore issues 3883, 1629). This board has the cut-off with hysteresis (3.19 V off / 3.65 V on); verify the restart on the bench.
 - Night leakage through the panel-voltage divider R34/R35 (about 0.4 mA) is still there.
 - USB PPTC F2 is rated 16 V and the TVS clamps at 12 V; a faulty PD source that outputs 20 V would trip them.
 
-## Best-practice gaps (design changes, none blocks rev A)
+## Best-practice gaps (all seven done in rev A, 2026-12-10; calculated, not measured)
 
-- [ ] Charger enable from the MCU: transistor on MPPSET, charging stays on when the pin floats. Removes the 6-7 mA dusk drain and lets firmware restart a stuck charger remotely. Needs a free GPIO and firmware support.
-- [ ] Charger status visible: STAT1 / STAT2 are not connected. Add test pads or two small LEDs behind a solder jumper for bring-up.
-- [ ] Panel-voltage divider (R34/R35) moved in front of D1, so it draws nothing from the battery at night (now about 0.4 mA).
-- [ ] 100 nF footprint on MPPSET next to the charger IC.
-- [ ] Protection on the external NTC terminal (series resistor + small TVS); the wire goes straight to the charger's TS pin.
-- [ ] Charging stops above 42 C battery temperature. In a sun-heated box this can block charging at midday in summer; consider a 45 C limit.
-- [ ] Core socket pin 2 (second VBAT contact) is not connected.
+- [x] Charger disable from the MCU: Q10 (RUM002N02) pulls MPPSET to GND when WisBlock IO7 (core socket pin 24, net CHGOFF) is high. R49 100k pull-down keeps charging enabled when the pin floats or the firmware does not know about it.
+- [x] Charger status: STAT1 / STAT2 on bottom test pads "ST1" / "ST2" (open drain, low = active; no pull-up on the board, measure with a multimeter in diode/resistance mode or add a pull-up to VREF).
+- [x] Panel-voltage divider R34/R35 moved in front of D1 (net PV): no battery drain at night. The reading is now the panel terminal voltage, one diode drop above the old point.
+- [x] C50 100 nF on MPPSET next to the charger IC.
+- [x] NTC terminal: R52 1k in series + D9 (PESD5V0S1BL) to GND. 1k adds about 0.3 C error at 45 C with the external 100k NTC (calculated).
+- [x] NTC window: R9 39k, R10 160k -> charge allowed about 2 .. 45 C (resume at about 43 C). Calculated from the datasheet thresholds for a 100k B4250 NTC.
+- [x] Core socket pin 2 (second VBAT contact) connected.
+
+Firmware / bench for these:
+
+- [ ] Firmware: drive IO7 high to stop the charger (dusk drain, remote restart of a stuck charger: high for 1 s, then low). Stock MeshCore leaves the pin alone = charging enabled. Check which nRF52 pin IO7 is on the RAK3401 before use.
+- [ ] Bench: MPPSET voltage with IO7 low (expect 1.2 V at 16.9 V panel) and high (< 75 mV); battery current at dusk with IO7 high (expect well under 1 mA).
+- [ ] Bench: hot / cold charge limits with a resistor decade in place of the NTC.
 
 ## Open: first boards (bench, before a battery is connected)
 
@@ -83,7 +89,7 @@ Known behaviour, not changed (check on the first board):
 - [ ] Battery current at dusk with the panel connected (expect a few mA for a while, see the pre-order review).
 - [ ] 6 V mode: charge current with a nearly full battery, Q3 temperature.
 - [ ] MPPT jumper JP3: with the "6V" or "9V" side bridged, the panel voltage under charge should settle near 5.6 V or 9.0 V.
-- [ ] Charging stops below 2.5 °C and above 42 °C (NTC), D5 leakage, night leakage through R34/R35.
+- [ ] Charging stops below about 2 °C and above about 45 °C (NTC), D5 leakage.
 
 ---
 
@@ -128,4 +134,4 @@ Csak a hibajegyeik és a változástörténetük tanulságait vettük át, a ter
 - USB-C: gyorstöltővel (9 V) tölt; sima 5 V-os portról majdnem teli akkut nem tölt; akku nélkül USB-ről nem üzemel.
 - Akkufeszültség-kijelzés összevetése multiméterrel.
 - Alvó áram és egyórás átlagáram az árammérővel.
-- Töltéstiltás 2,5 °C alatt és 42 °C fölött; D5 és az R34/R35 éjszakai szivárgása.
+- Töltéstiltás kb. 2 °C alatt és 45 °C fölött; D5 szivárgása.

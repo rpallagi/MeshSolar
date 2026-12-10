@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-10T21:17:18",
+    "date": "2026-12-10T21:58:39",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -43,7 +43,7 @@
                         "x": 100.5,
                         "y": 100.5
                     },
-                    "uuid": "9371ce18-2c99-4e39-a262-0e00a18a979a"
+                    "uuid": "9b97e822-7123-414d-b7dd-853ce2627ec6"
                 },
                 {
                     "description": "Pad 2 [GND] of C18 on F.Cu",
@@ -51,7 +51,7 @@
                         "x": 132.775,
                         "y": 169.3
                     },
-                    "uuid": "efd37f3e-7c68-40d0-83f5-a6535c5c53f0"
+                    "uuid": "4d76cd34-f055-4142-a4e3-df1bb884f450"
                 }
             ],
             "severity": "error",
