@@ -98,6 +98,13 @@ Not planned: a PoE version (it should be a separate board).
 - Check the JLCPCB assembly preview: rotation of the two WisBlock sockets (J4, J5) and fuse F2.
 - Anything I got wrong.
 
+## Before ordering
+
+- The WisBlock socket (TXGA FBB04004-F40S1003K6M, LCSC C691131, 2 pcs) was out of stock at JLCPCB and LCSC on 2026-12-10. It is RAK's own connector; Hirose DF40 does not mate.
+- About 57 vias sit inside SMD pads. Order with epoxy-filled and capped vias, or expect some solder wicking.
+- `scriptek/jlc_forgatas_ellenorzes.py` checks every placement row against the JLCPCB/EasyEDA footprint (source: JLCEDA/EasyEDA official library, https://easyeda.com, https://lceda.cn). All 128 rows pass; the shield has no library footprint.
+- Pinouts were checked against the datasheets of the exact LCSC parts. Nothing has been built or measured yet.
+
 ## Folders
 
 | folder | content |

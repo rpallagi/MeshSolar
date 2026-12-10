@@ -76,6 +76,24 @@ A RAK modulok (RAK3401 core + RAK13302 1 W rádió) a JLC által beültetett Wis
 - Alkatrész nem változott (BOM / CPL azonos). DRC: 0 hiba, 0 bekötetlen, ugyanaz a 4 starved_thermal.
 - Nem változott, ismert eltérés: az adatlap külön analóg és táp földet kér egy pontban összekötve; itt egy közös, megszakítatlan földsík van (In1), az IC hőpadja viákkal erre ül. Négyrétegű lapon ez bevett megoldás, de mérés nem igazolta.
 
+## Gyártás előtti ellenőrzés (2026-12-10)
+Elvégezve, eredménnyel:
+- **Lábkiosztások adatlapból** (az LCSC-szám szerinti gyártó adatlapja): mind a 13 IC és a 6 tranzisztor egyezik a kapcsolással (BQ24650, CH224A, CJ431, DW01A, FS8205A, TLV3011, XC6206, HT7550, TPS7A20, INA3221, RV-3028, SHT40, USBLC6; SI2309CDS, AO3416, DMP2035U, AO4882, MMBT5401, MMBT3904). Diódák, LED-ek polaritása rendben. Az FS8205A adatlapja nem ír lábszámot, csak rajzot (a szokásos számozással egyezik).
+- **Számítások újraszámolva:** töltési végfeszültség 4,155 V, MPPT 16,9 V, töltőáram 1,48 A, OVP 29,6 V, LVD 3,19 / 3,65 V, NTC-ablak 2,5 °C … 39 °C (indulás) / 42 °C (leállás). Feszültségtűrések rendben (FET-ek, kondenzátorok, TVS-ek, biztosítók).
+- **JLC beültetési forgatások gépi ellenőrzése** (`scriptek/jlc_forgatas_ellenorzes.py`: a JLC/EasyEDA lábnyomot a CPL szerinti helyre teszi és a lap padjaival veti össze). **4 hibát talált és javítva:** U12 (3,3 V LDO) és U13 (5 V LDO) 180°-kal, U11 (USB ESD) 90°-kal, JP2 tüskesor 90°-kal + eltolva lett volna beültetve. Most mind a 128 sor egyezik (az árnyékolóhoz nincs JLC lábnyom, az négyzetes, szimmetrikus).
+- **Készlet (JLC, élő lekérdezés):** a zöld LED (C72043) megszűnt → ugyanaz a típus másik tekercsről: C2986059. **A WisBlock aljzat (C691131, 2 db) a JLC-nél és az LCSC-nél is 0 db** – ez a RAK saját csatlakozója (TXGA FBB04004-F40S1003K6M), a Hirose DF40 NEM jó helyette. Árnyékoló (C4365392): 128 db.
+- **DRC** (KiCad 10.0.8): 0 hiba, 0 bekötetlen, 4 ártalmatlan starved_thermal. Gerber: 4 rézréteg + maszk + paszta + szita + körvonal, furatszámok egyeznek a lappal.
+- Hátoldali felirat: „12V panel” → „18V panel (Vmp > 17V)”.
+
+Ismert, nem javított pontok:
+- **Via a forrasztópadban:** kb. 57 átvezető furat (0,3 mm) SMD pad belsejében van. Rendeléskor ajánlott a „Via Covering: Epoxy Filled & Capped” opció, különben a forrasz egy része a furatba folyhat (kis padoknál gyenge kötés).
+- Éjszakai szivárgás: az akku a töltő felső FET-jének diódáján át visszatáplálja a VIN / PVD ágat, ott az R34+R35 (2 × 4,7 kΩ, napelemfeszültség-mérés) kb. 0,35–0,4 mA-t fogyaszt (~10 mAh/nap). Nagyobb ellenállással az INA3221 bemeneti árama miatt pontatlanabb lenne a mérés; maradt.
+- D5 (SMF5.0A az akkun): adatlap szerint 5 V-on max. 400 µA szivárgás; 4,2 V-on jóval kevesebb, de mérni kell az első lapon.
+- CH224A: a DP/DM lába nincs bekötve (az USB adatvonal az nRF-é) → csak PD-s töltőről kér 9 V-ot, mástól 5 V marad.
+- R32 fele (0,4 mm) a RAK3401 széle alá lóg; 0,45 mm magas, a modul 0,8 mm-re ül – elfér.
+- PPTC (F2) tartóárama 60 °C-on 0,93 A-re csökken; 9 V-os USB-töltésnél kb. 0,8 A folyik.
+- Első lapon kötelező kézi ellenőrzés: a két RAK-aljzat 1-es lába (a modul felrakása előtt multiméterrel: VBAT, 3V3, GND a megfelelő lábon).
+
 ## Nyitott, megbeszélendő (egyenként)
 1. Tiszta 3.3 V a RAK-nak (kötelező, hiszen a 19007 kimarad) – milyen szabályzó + ferrit.
 2. Külső watchdog (TPL5010) – firmware-módosítást igényel.

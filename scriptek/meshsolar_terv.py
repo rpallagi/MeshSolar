@@ -154,7 +154,7 @@ PARTS.update({
     # akku-oszto az AIN0-ra (RAK19007: 1M / 1.5M) + 100 nF (az nRF ADC mintavevo kondijahoz)
     "R36": R06 + ('1M', 'C22935', 37.8, 77.6, 0), "R37": R06 + ('1.5M', 'C211695', 37.8, 79.2, 0), "C44": C06 + ('100nF 50V', 'C14663', 37.8, 80.8, 0),
     # zold LED (a firmware villantja, LED1 = P1.03, magas = eg): kozvetlenul a GPIO hajtja 1k-n at (~0.6 mA), tranzisztor nem kell
-    "LED1": ('LED_SMD', 'LED_0603_1608Metric', 'green 19-217/GHC', 'C72043', 40.9, 70.0, 90),
+    "LED1": ('LED_SMD', 'LED_0603_1608Metric', 'green 19-217/GHC-YR1S2/6T', 'C2986059', 40.9, 70.0, 90),
     "R7": R06 + ('1k', 'C21190', 40.9, 73.6, 90),
     # reset gomb (a 100 nF a RAK3401 modulon van)
     "SW1": ('Button_Switch_SMD', 'SW_Push_1P1T_XKB_TS-1187A', 'TS-1187A-B-A-B', 'C318884', 37.6, 85.6, 0),
@@ -387,7 +387,7 @@ SILK_TEXT += [("+", 33.4, 44.0, 0.8, 0), ("-", 33.4, 46.54, 0.8, 0), ("BAT", 32.
               ("INT", 35.4, 57.4, 0.8, 0), ("EXT", 35.4, 62.48, 0.8, 0),
               ("LED", 40.9, 67.6, 0.8, 0), ("RESET", 38.6, 82.3, 0.8, 0)]
 SILK_BACK = [("MeshSolarAllinOne  (BQ24650 MPPT + RAK3401 + RAK13302)\n"
-              "SOLAR: 12V panel, Vmp > 17V, Voc < 29V\n"
+              "SOLAR: 18V panel (Vmp > 17V), Voc < 29V\n"
               "MPPT 16.9V   OVP cut-off 29.6V   USB-C PD 9V\n"
               "BAT: Li-ion 1S  4.15V  1.5A\n"
               "NTC 100k B4250: charge 2.5..42C\n"
