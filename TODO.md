@@ -11,7 +11,7 @@ issue tracker and changelog were used. No part of that design was copied.
 | Their problem | Our board | Result |
 |---|---|---|
 | Battery protection IC: filter capacitor placed before the resistor (their v0.3.5.6 fix) | BATS → R18 (100 Ω) → U2.5, C13 from U2.5 to BN | order is right |
-| Protection IC exposed pad on the wrong net, FETs bypassed (issue 5) | DW01A has no exposed pad. BQ24650 and CH224A pads are on GND, INA3221 pad floats (datasheet allows it) | ok |
+| Protection IC exposed pad on the wrong net, FETs bypassed (issue 5) | DW01A has no exposed pad. BQ24650 and CH224A pads are on GND, INA3221 pad on GND | ok |
 | Through-hole and SMD battery connector had opposite polarity (issue 10) | one screw terminal, "+" silk at J2 pin 1 = BAT net | ok |
 | Pick-and-place rotation wrong for the charger IC and others (issues 11, 13) | `scripts/jlc_rotation_check.py`, 128 rows pass, shield has no library footprint | ok, shield by eye |
 | BOM rows with wrong or missing part numbers, 0603 part on 0402 footprint (issues 11, 16) | all 71 BOM lines compared with the LCSC description (value, voltage, package) | match |
@@ -22,8 +22,9 @@ issue tracker and changelog were used. No part of that design was copied.
 ## Open: design
 
 - [ ] C13 (DW01A supply filter) sits 5.6 mm from U2. Electrically correct, but closer is better. No free space now; revisit if the BMS area is re-routed.
-- [ ] INA3221 inputs have no RC filter (that project added 10 Ω + 1 µF per channel in its v0.4). Start with averaging in firmware; add the filter in a later revision only if readings are noisy next to the charger.
-- [ ] Optional solder jumpers for other panel voltages (MPPT set-point is fixed at 16.9 V for 18 V panels).
+- [x] INA3221 input filter added (2 × 10 Ω + 1 µF per current channel) together with Kelvin sense taps at the shunt pads. Note: channels swapped, CH2 = load, CH3 = battery.
+- [x] Solder jumper JP3 (bottom side) for other panels: open = 16.9 V, "6V" side = about 5.6 V, "9V" side = about 9.0 V.
+- [ ] Firmware: label INA3221 channels as CH2 = load, CH3 = battery.
 - [x] Interactive BOM: `previews/meshsolar_ibom.html` (download and open in a browser). Regenerate after board changes.
 - [ ] Translate comments and console messages in `scripts/` to English.
 - [ ] Energy budget for winter at 12 dBm.
@@ -44,6 +45,8 @@ issue tracker and changelog were used. No part of that design was copied.
 - [ ] USB-C: with a PD charger (9 V) and with a plain 5 V port. Expectation: 9 V charges, a 5 V-only port does not charge a nearly full battery. Running from USB without a battery is not supported.
 - [ ] Battery voltage reading against a multimeter (1 M / 1.5 M divider), correct the ADC multiplier if needed.
 - [ ] Sleep current and one-hour average current with the INA3221.
+- [ ] INA3221 current readings against a multimeter on both channels (Kelvin taps and input filter are new in rev A, not measured).
+- [ ] MPPT jumper JP3: with the "6V" or "9V" side bridged, the panel voltage under charge should settle near 5.6 V or 9.0 V.
 - [ ] Charging stops below 2.5 °C and above 42 °C (NTC), D5 leakage, night leakage through R34/R35.
 
 ---
@@ -66,8 +69,9 @@ Csak a hibajegyeik és a változástörténetük tanulságait vettük át, a ter
 ## Nyitott: terv
 
 - C13 közelebb az akkuvédő chiphez (most 5,6 mm), ha a környéket újra kell huzalozni.
-- Szűrő az árammérő bemenetein csak akkor, ha a mérés zajos; előbb a firmware-ben átlagolás.
-- Választható napelemfeszültség forrasztható átkötéssel (most fixen 18 V-os panelre).
+- Kész: szűrő az árammérő bemenetein (2 × 10 Ω + 1 µF) és pontos (Kelvin) bekötés a söntöknél. Figyelem: CH2 = terhelés, CH3 = akku.
+- Kész: JP3 átkötés az alsó oldalon más panelhez (nyitva 16,9 V; „6V” oldal kb. 5,6 V; „9V” oldal kb. 9,0 V).
+- Firmware: az árammérő csatornáit így kell címkézni: CH2 = terhelés, CH3 = akku.
 - Kész: interaktív alkatrészlista, `previews/meshsolar_ibom.html` (letöltve, böngészőben nyílik). A lap módosítása után újra kell generálni.
 - A scriptek megjegyzéseinek és üzeneteinek angolra fordítása.
 - Téli energiamérleg 12 dBm-en.

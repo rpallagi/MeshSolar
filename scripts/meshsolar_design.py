@@ -516,3 +516,30 @@ FIXED_TRACKS += K_TRACKS
 # A router (pcb_router.py NOVIA) a furat szelet legalabb ennyire tartja minden felso SMD padtol: a via igy a forrasztasgatlo maszk ala kerul (maszknyilas = pad + 0.05).
 NOVIA_MARGIN = 0.15
 NOVIA_SKIP = [("U1", "17"), ("U8", "11")]         # hutopad (EP): a labnyom sajat hovezeto furatai / szandekos
+
+# ===================== 2026-12-10 (4): rev A kiegeszitesek (Roland: "csinald") =====================
+# a) INA3221 arammero csatornak (CH2 = akku, CH3 = terheles): Kelvin-bekotes a sontok (RS2, RS3) padjainak BELSO szeletol (eddig a SYS a pad sarkarol,
+#    a BATS / LS tavoli pontrol jott -> tobb % hiba), es bemeneti szuro az adatlap szerint: 2 x 10 ohm sorosan + 1 uF a ket bemenet kozott
+#    (fc = 1 / (2 pi * 20 ohm * 1 uF) ~ 8 kHz; a 10 ohm a bemeneti arammal ~0.1 % erositeshibat okoz, adatlap 8.4.2: <= 10 ohm ajanlott).
+# b) MPPT munkapont mas panelhez: forraszthato atkotes az also oldalon, az R1-gyel parhuzamos ellenallasokkal (nyitva: 16.9 V, a "12 V-os" panelekhez):
+#    JP3 (3 pados): kozep = MPPSET; "6V" oldal zarva: 200k -> R1' = 143.7k -> 5.62 V;  "9V" oldal zarva: 510k -> R1' = 255k -> 9.05 V. (Mindketto zarva: 4.6 V: ne.)
+R04 = ('Resistor_SMD', 'R_0402_1005Metric'); C04 = ('Capacitor_SMD', 'C_0402_1005Metric')
+SJ = ('Jumper', 'SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm')
+PARTS["R44"] = R04 + ('10R 1%', 'C25077', 14.3, 45.7, 0);  PARTS["R45"] = R04 + ('10R 1%', 'C25077', 14.3, 46.7, 0)
+PARTS["R46"] = R04 + ('10R 1%', 'C25077', 19.9, 45.7, 0);  PARTS["R47"] = R04 + ('10R 1%', 'C25077', 19.9, 46.7, 0)
+PARTS["C48"] = C04 + ('1uF 25V X5R', 'C52923', 10.65, 50.9, 0)
+PARTS["C49"] = C04 + ('1uF 25V X5R', 'C52923', 13.6, 48.35, 270)
+PARTS["R43"] = R04 + ('200k 1%', 'C25764', 6.1, 37.9, 270)
+PARTS["R48"] = R04 + ('510k 1%', 'C11616', 7.05, 37.9, 270)
+PARTS["JP3"] = SJ + ('MPPT select: 1-2 = 6V panel, 2-3 = 9V panel (solder to close)', None, 7.2, 38.6, 0)
+BOTTOM |= {"JP3"}
+for _n, _old, _new in (("SYS", ("U4", "15"), None), ("SYS", ("U4", "2"), None), ("BATS", ("U4", "14"), None), ("LS", ("U4", "1"), None)): NETS[_n].remove(_old)
+NETS["SYS"] += [("R44", "2"), ("R46", "2")]; NETS["BATS"].append(("R45", "2")); NETS["LS"].append(("R47", "2"))
+# FIGYELEM: a csatornak helyet csereltek (a huzalozas igy fer el): CH2 (14 / 15 lab) = TERHELES (RS3), CH3 (1 / 2 lab) = AKKU (RS2). A firmware-ben igy kell cimkezni.
+NETS["I3P"] = [("R44", "1"), ("C49", "1"), ("U4", "2")];  NETS["I3N"] = [("R45", "1"), ("C49", "2"), ("U4", "1")]
+NETS["I2P"] = [("R46", "1"), ("C48", "2"), ("U4", "15")]; NETS["I2N"] = [("R47", "1"), ("C48", "1"), ("U4", "14")]
+NETS["GND"].append(("U4", "17")); NOVIA_SKIP.append(("U4", "17"))       # a hutopad GND-re (adatlap: GND vagy lebego); a 3-as lab ezen at kap GND-t
+NETS["PV"] += [("R43", "1"), ("R48", "1")]
+NETS["MP6"] = [("R43", "2"), ("JP3", "1")]; NETS["MP9"] = [("R48", "2"), ("JP3", "3")]
+NETS["MPPSET"].append(("JP3", "2"))
+SILK_BACK = [(SILK_BACK[0][0].replace("MPPT 16.9V   OVP", "MPPT 16.9V (JP3: 9V / 5.6V)  OVP"),) + SILK_BACK[0][1:], ("6V", 5.9, 40.5, 0.8), ("9V", 8.5, 40.5, 0.8)]

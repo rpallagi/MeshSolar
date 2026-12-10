@@ -79,10 +79,10 @@ The charger (the only switching converter) is at one end of the board, the radio
 
 - **Low RF noise for the radio.** The MPPT charger is the only switching converter on the board. It sits under a shield can at the far end from the radio. Solid ground plane (layer 2), GND via fence between the zones, a low-noise 3.3 V LDO (TPS7A2033), ferrite filtering on the module supply, no traces under the radio module. Cables are treated as antennas: a common-mode choke (about 1 kΩ at 868 MHz) on both solar wires, 47 pF to ground on both battery terminals, and an unpopulated RC snubber footprint on the switch node in case ringing shows up in measurement. The charger's current-sense lines are Kelvin-routed as a pair straight from the sense resistor pads, and no 3.3 V trace runs under the charger shield except the two pull-ups that belong there.
 - **Battery protection in cold and heat.** Charging only between about 2.5 °C and 42 °C (100 k NTC, onboard or external, selected with a jumper). No NTC connected means no charging, by design.
-- **Real solar panels.** BQ24650 MPPT charger, about 1.5 A. Works with common "18 V" panels (36 cells): Vmp above 17 V, Voc below 29 V (MPPT set to 16.9 V). Over-voltage cut-off at 29.6 V. Panels with 24 V nominal (60/72 cells) do not fit.
+- **Real solar panels.** BQ24650 MPPT charger, about 1.5 A. Works with common "18 V" panels (36 cells): Vmp above 17 V, Voc below 29 V (MPPT set to 16.9 V). For smaller panels, solder jumper JP3 on the bottom side moves the MPPT set-point: bridge the "6V" side for 6 V panels (about 5.6 V), or the "9V" side for 9 V panels (about 9.0 V); never both. Over-voltage cut-off at 29.6 V. Panels with 24 V nominal (60/72 cells) do not fit.
 - **USB-C PD, 9 V**, for faster charging, plus USB data to the nRF52840 for firmware flashing and serial console.
 - **Unprotected industrial cells.** 1S BMS (DW01A + 2× FS8205A), low-voltage disconnect (off at 3.2 V, back on at 3.65 V), reverse-polarity protection, fuse.
-- **Telemetry:** INA3221 (current/voltage), SHT40, RTC on I2C. The battery divider matches the RAK19007 (1 MΩ / 1.5 MΩ on AIN0), so stock MeshCore firmware reads the battery level.
+- **Telemetry:** INA3221 (current/voltage), SHT40, RTC on I2C. INA3221 channels: CH1 = panel voltage, CH2 = load current (RS3), CH3 = battery current (RS2). Both current channels have Kelvin sense taps at the shunt pads and a 10 Ω + 10 Ω + 1 µF input filter (about 8 kHz). The battery divider matches the RAK19007 (1 MΩ / 1.5 MΩ on AIN0), so stock MeshCore firmware reads the battery level.
 - **Status LED** on the RAK LED1 pin, like on the RAK19007.
 
 The board is this narrow because it was designed to slide into an aluminium solar-panel mounting bracket. A panel + board + 4 × 21700 all-in-one is possible too. Change it freely.
@@ -102,7 +102,7 @@ Not planned: a PoE version (it should be a separate board).
 
 - The WisBlock socket (TXGA FBB04004-F40S1003K6M, LCSC C691131, 2 pcs) was out of stock at JLCPCB and LCSC on 2026-12-10. It is RAK's own connector; Hirose DF40 does not mate.
 - Vias in solder pads: all 182 have been moved beside their pads, so every via hole is at least 0.15 mm from pad copper and covered by solder mask. 168 were moved by `scripts/via_pullout.py`; the last 14 needed nearby traces redrawn by hand (`scripts/via_manual.py`), and C29 moved 0.4 mm. Check with `scripts/via_pad_check.py` (reports 0). The two thermal pads (BQ24650, CH224A) keep their vias on purpose. Plain tented vias are enough; filled vias are no longer needed.
-- `scripts/jlc_rotation_check.py` checks every placement row against the JLCPCB/EasyEDA footprint (source: JLCEDA/EasyEDA official library, https://easyeda.com, https://lceda.cn). All 128 rows pass; the shield has no library footprint.
+- `scripts/jlc_rotation_check.py` checks every placement row against the JLCPCB/EasyEDA footprint (source: JLCEDA/EasyEDA official library, https://easyeda.com, https://lceda.cn). All 136 rows pass; the shield has no library footprint.
 - Pinouts were checked against the datasheets of the exact LCSC parts. Nothing has been built or measured yet.
 - Do not accept automatic part substitutions at the assembler; compare any replaced line with the BOM. Running from USB without a battery is not supported.
 - Open items and the first-board bench checklist are in [TODO.md](TODO.md).

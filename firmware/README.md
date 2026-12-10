@@ -4,7 +4,7 @@ The board uses the stock MeshCore `RAK_3401_*` variants: pins, battery divider (
 
 ## INA3221 shunt value (build flag needed)
 
-MeshCore assumes 0.100 Ω shunts on every INA3221 channel (`TELEM_INA3221_SHUNT_VALUE`). This board uses **20 mΩ** shunts (RS2, RS3), so with the stock firmware the reported currents are 5 times too low. The third INA3221 channel measures the panel voltage through a divider (no shunt), so its current value is meaningless.
+MeshCore assumes 0.100 Ω shunts on every INA3221 channel (`TELEM_INA3221_SHUNT_VALUE`). This board uses **20 mΩ** shunts (RS2, RS3), so with the stock firmware the reported currents are 5 times too low. Channels (rev A): CH1 = panel voltage through a divider (no shunt, so its current value is meaningless), CH2 = load current (RS3), CH3 = battery current (RS2).
 
 Fix: build the firmware with the flag below. Add this environment to MeshCore's `variants/rak3401/platformio.ini`:
 

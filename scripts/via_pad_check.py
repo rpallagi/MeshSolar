@@ -2,7 +2,7 @@
 Futtatas: python3 via_pad_check.py ../pcb/meshsolar.kicad_pcb"""
 import sys, pcbnew
 b = pcbnew.LoadBoard(sys.argv[1]); O = 100e6
-SKIP = {("U8", "11"), ("U1", "17")}                    # hutopad: szandekos
+SKIP = {("U8", "11"), ("U1", "17"), ("U4", "17")}                    # hutopad: szandekos
 pads = [(f.GetReference(), p) for f in b.GetFootprints() for p in f.Pads()
         if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and p.GetNumber() and p.IsOnLayer(pcbnew.F_Cu) and not f.GetReference().startswith("FID")]
 polys = [(ref, p.GetNumber(), p.GetNetname(), p.GetEffectivePolygon(pcbnew.F_Cu, pcbnew.ERROR_INSIDE), p.GetBoundingBox()) for ref, p in pads]
