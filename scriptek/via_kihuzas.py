@@ -140,6 +140,79 @@ def try_move(i, hit, small=False):
     if best is None and small: print(f"  (nincs megoldas: {net} {p} {own[0]}.{own[1]}; szabad via-hely: {sites}; retegek: {sorted(node)})")
     return best, own
 
+def try_flood(i, hit, Rw=6.0, g=0.05, verbose=False):
+    """Harmadik probalkozas: a via kornyeken racsos elarasztas retegenkent (Dijkstra a regi via helyerol), igy tobbszor megtoro csonk is lehet,
+    es az osszes szabad via-hely kozul a legrovidebb osszkotesu nyer."""
+    import numpy as np, heapq, shapely
+    from shapely.ops import unary_union
+    v = J["vias"][i]; net = v["net"]; p = tuple(v["p"]); P = Point(p)
+    objs = all_obj(skip_via=i); tree = STRtree([o[2] for o in objs])
+    node = {}
+    for t in J["tracks"]:
+        if t["net"] == net and (math.dist(t["a"], p) < 0.01 or math.dist(t["b"], p) < 0.01): node.setdefault(t["layer"], []).append(t["w"])
+    own = min(hit, key=lambda s: s[3].distance(P))
+    ownpads = [s[3] for s in SMD if s[2] == net and s[3].distance(P) < 0.01]
+    need = set(node) | ({0} if ownpads else set())
+    if not need: need = {0}
+    old_disc = P.buffer(v.get("d", _T.VIA_D) / 2 - 0.01)
+    exempt0 = unary_union(ownpads + [old_disc])
+    in_keep = [k for k, (gk, Ls) in enumerate(KEEP) if gk.contains(P)]
+    n = int(round(Rw / g)); xs = p[0] + g * np.arange(-n, n + 1); ys = p[1] + g * np.arange(-n, n + 1); X, Y = np.meshgrid(xs, ys)
+    win = box(p[0] - Rw - 1.5, p[1] - Rw - 1.5, p[0] + Rw + 1.5, p[1] + Rw + 1.5)
+    near = [objs[k] for k in tree.query(win)]
+    def mask(geoms, dist):
+        geoms = [gg for gg in geoms if not gg.is_empty]
+        if not geoms: return np.zeros(X.shape, bool)
+        return shapely.contains_xy(unary_union([gg.buffer(dist) for gg in geoms]), X, Y)
+    def inbox(m): return (X >= 0.5 + m) & (X <= W - 0.5 - m) & (Y >= 0.5 + m) & (Y <= H - 0.5 - m)
+    def blocked(L, w):
+        b_ = mask([o[2] for o in near if L in o[0] and (o[3] == "keep" or o[1] != net)], CLR + w / 2 + 0.03) | ~inbox(w / 2)
+        if net != "GND" and L in (1, 2): b_ |= mask([gk for k, (gk, Ls) in enumerate(KEEP) if k not in in_keep and L in Ls], w / 2 + 0.01)
+        b_ &= ~shapely.contains_xy(exempt0 if L == 0 else old_disc, X, Y)
+        return b_
+    def flood(bl):
+        dist = np.full(X.shape, np.inf); prev = {}; dist[n, n] = 0; hq = [(0.0, n, n)]
+        while hq:
+            d0, a, c = heapq.heappop(hq)
+            if d0 > dist[a, c]: continue
+            for da, dc, cst in ((1, 0, 1), (-1, 0, 1), (0, 1, 1), (0, -1, 1), (1, 1, 1.4142), (1, -1, 1.4142), (-1, 1, 1.4142), (-1, -1, 1.4142)):
+                a2, c2 = a + da, c + dc
+                if 0 <= a2 <= 2 * n and 0 <= c2 <= 2 * n and not bl[a2, c2] and d0 + cst < dist[a2, c2] - 1e-9:
+                    dist[a2, c2] = d0 + cst; prev[(a2, c2)] = (a, c); heapq.heappush(hq, (d0 + cst, a2, c2))
+        return dist, prev
+    for d, dr in ((v.get("d", _T.VIA_D), v.get("drill", _T.VIA_DRILL)), (0.5, 0.3)):
+        R, r = d / 2, dr / 2
+        site = inbox(R)
+        site &= ~mask([o[2] for o in near if o[3] == "keep" or o[1] != net], CLR + R + 0.03)
+        site &= ~mask([o[4] for o in near if o[4] is not None], r + H2H + 0.02)
+        site &= ~mask([o[2].centroid for o in near if o[3] == "via" and o[1] == net], _T.VIA_D + 0.05)
+        site &= ~mask([s[3] for s in SMD if s[3].intersects(win)], r + MASK + 0.02)
+        if net != "GND": site &= ~mask([gk for k, (gk, Ls) in enumerate(KEEP) if k not in in_keep and (Ls & {1, 2})], 0.0)
+        site &= ~mask([gk for k, (gk, Ls) in enumerate(KEEP) if k not in in_keep and Ls == {0}], 0.0)
+        if verbose: print("   via", d, "szabad hely:", int(site.sum()))
+        if not site.any(): continue
+        wf = min(max(node.get(0, [0.3])), 0.5)
+        for wcap in (9, 0.25, 0.2):
+            ws = {L: min(wf if L == 0 else min(max(node[L]), 0.8), wcap) for L in need}
+            fl = {L: flood(blocked(L, ws[L])) for L in need}
+            tot = sum(fl[L][0] for L in need); tot = np.where(site, tot, np.inf)
+            if verbose: print("   szelesseg", ws, "elerheto hely:", {L: int((np.isfinite(fl[L][0]) & site).sum()) for L in need})
+            if not np.isfinite(tot).any(): continue
+            a, c = np.unravel_index(np.argmin(tot), tot.shape); q = (round(float(xs[c]), 3), round(float(ys[a]), 3)); segs = []
+            for L in need:
+                cells = [(a, c)]
+                while cells[-1] != (n, n): cells.append(fl[L][1][cells[-1]])
+                pts = [(round(float(xs[cc]), 3), round(float(ys[aa]), 3)) for aa, cc in cells][::-1]
+                simp = [pts[0]]
+                for k in range(1, len(pts) - 1):
+                    (x0, y0), (x1, y1), (x2, y2) = simp[-1], pts[k], pts[k + 1]
+                    if abs((x1 - x0) * (y2 - y1) - (y1 - y0) * (x2 - x1)) > 1e-6: simp.append(pts[k])
+                simp.append(pts[-1])
+                segs += [dict(net=net, a=list(simp[k]), b=list(simp[k + 1]), w=ws[L], layer=L) for k in range(len(simp) - 1)]
+            return ((q, segs, d) if d != v.get("d", _T.VIA_D) else (q, segs)), own
+    if verbose: print(f"  (elarasztassal sincs megoldas: {net} {p} {own[0]}.{own[1]}; retegek: {sorted(need)})")
+    return None, own
+
 moved, failed = [], []
 for _round in range(3):
     off = offenders()
@@ -148,6 +221,7 @@ for _round in range(3):
     for i, hit in off:
         res, own = try_move(i, hit)
         if res is None: res, own = try_move(i, hit, small=True)
+        if res is None: res, own = try_flood(i, hit, verbose=True)
         v = J["vias"][i]
         if res is None:
             if _round == 2: failed.append((v["net"], v["p"], own[0] + "." + own[1]))
