@@ -18,7 +18,7 @@ rows = list(csv.DictReader(open(pos)))
 # JLC-forgatas korrekcio LCSC szamonkent (fok, +CCW): a JLC sajat labnyomanak 0 foka mas, mint a KiCade.
 # Forras: JLC placement nezet (1-es lab pottye) a KiCad 1-es labhoz merve, v3.4, 2026-12-01. Uj alkatresznel ujra ellenorizni!
 JLC_ROT = {"C477943": 270, "C53712": 270, "C351410": 270, "C42459160": 270, "C3019759": 270,                                        # Q1, U1, U2, U8, U9
-    "C10493": 180, "C8326": 180, "C3113": 180, "C110499": 180, "C43307": 180, "C20526": 180, "C5446": 180,                         # SOT-23
+    "C10493": 180, "C105166": 180, "C8326": 180, "C3113": 180, "C110499": 180, "C43307": 180, "C20526": 180, "C5446": 180,                         # SOT-23
     "C2870632": 180, "C2830320": 180, "C919459": 180, "C65114": 90,
     # 2026-12-10: az EasyEDA/JLC labnyomokkal gepi uton osszevetve (jlc_rotation_check.py): U12, U11, U13, JP2
     "C2862740": 180, "C2687116": 270, "C16106": 180, "C49257": 270}                                                                # U5, Q5/Q8, U7, JP1 (a KF128-nak NEM kell: 0 foknal kifele nez)

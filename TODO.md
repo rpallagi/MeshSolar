@@ -34,7 +34,30 @@ issue tracker and changelog were used. No part of that design was copied.
 
 - [ ] WisBlock socket C691131 (2 pcs) was out of stock at JLCPCB and LCSC on 2026-12-10.
 - [ ] Do not accept automatic part substitutions from the assembler; compare every replaced line with the BOM.
+- [ ] Check stock in the JLCPCB parts library on the day of ordering (not LCSC stock). Parts that are not selected are simply left off the board. Shield frame C4365392 had only 133 pcs on 2026-12-10.
+- [ ] Tick "Confirm parts placement" so JLCPCB sends the placement for approval; the online preview is not the final placement.
+- [ ] Choose ENIG finish (flat pads for the 0.4 mm sockets, the QFNs and the USB-C).
+- [ ] Check in the order page whether any part forces Standard PCBA (sockets, shield frame, USB-C). Standard needs edge rails; the board is narrower than their 70 mm minimum.
+- [ ] Through-hole parts (J1, J2, J3 terminals, JP2 header) are hand-soldered by JLCPCB for a fee, or solder them yourself.
+- [ ] CH224A only (not CH224K: different pin 1 and configuration table).
+- [ ] RAK13302: order the battery-powered variant (label code 001), not the external 5 V one (002).
 - [ ] Check the placement preview at JLC by eye, especially SH1 (shield), U1, U4, U8, J4, J5.
+
+## Pre-order review, 2026-12-10 (problems other people hit with the same parts)
+
+Fixed on the board:
+- [x] RAK13302 3.3 V supply pin. RAK's datasheet table (VD) says WisIO pin 5 = NC and pin 6 = 3V3_S; the schematic we used earlier says pin 5. Only pin 5 was connected. Now both 5 and 6 are on 3.3 V. Core socket pins 6 (3V3) and 3 (GND) are connected as well.
+- [x] Voltage drop in front of the charger for 6 V / 9 V panels: Q3 SI2309CDS (450 mΩ) -> WST03P06 (110 mΩ), D1 SS210 -> SS34. Same footprints.
+
+Known behaviour, not changed (check on the first board):
+- BQ24650 draws about 6-7 mA from the battery while the panel voltage is between the battery voltage and the MPPT set-point (dawn, dusk, snow on the panel). Source: TI SLVA829. Fix for a later revision: a transistor on MPPSET driven by the MCU.
+- DW01A may keep the battery disconnected after the battery is first connected. It wakes up when a charger appears: plug in USB-C PD or put the panel in light.
+- The charger "oscillates" on the bench without a real battery (battery detection). Test with a real cell.
+- A blinking or stuck charger after a very deep discharge clears itself at the next night/day cycle (30 min precharge timer). The low-voltage cut-off (3.19 V) keeps the load from holding the cell under the 3.07 V precharge threshold.
+- MPPSET is a high-impedance node. If the panel voltage hunts under charge, solder 100 nF across R2.
+- nRF52 boards without an under-voltage cut-off often do not restart after a brown-out (MeshCore issues 3883, 1629). This board has the cut-off with hysteresis (3.19 V off / 3.65 V on); verify the restart on the bench.
+- Night leakage through the panel-voltage divider R34/R35 (about 0.4 mA) is still there.
+- USB PPTC F2 is rated 16 V and the TVS clamps at 12 V; a faulty PD source that outputs 20 V would trip them.
 
 ## Open: first boards (bench, before a battery is connected)
 
@@ -46,6 +69,9 @@ issue tracker and changelog were used. No part of that design was copied.
 - [ ] Battery voltage reading against a multimeter (1 M / 1.5 M divider), correct the ADC multiplier if needed.
 - [ ] Sleep current and one-hour average current with the INA3221.
 - [ ] INA3221 current readings against a multimeter on both channels (Kelvin taps and input filter are new in rev A, not measured).
+- [ ] Measure RAK13302 pin 6 / pin 5 (3.3 V) and the PA supply during transmit; check real RF output with a power meter (several users report the PA not engaging).
+- [ ] Battery current at dusk with the panel connected (expect a few mA for a while, see the pre-order review).
+- [ ] 6 V mode: charge current with a nearly full battery, Q3 temperature.
 - [ ] MPPT jumper JP3: with the "6V" or "9V" side bridged, the panel voltage under charge should settle near 5.6 V or 9.0 V.
 - [ ] Charging stops below 2.5 °C and above 42 °C (NTC), D5 leakage, night leakage through R34/R35.
 

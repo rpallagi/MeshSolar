@@ -543,3 +543,12 @@ NETS["PV"] += [("R43", "1"), ("R48", "1")]
 NETS["MP6"] = [("R43", "2"), ("JP3", "1")]; NETS["MP9"] = [("R48", "2"), ("JP3", "3")]
 NETS["MPPSET"].append(("JP3", "2"))
 SILK_BACK = [(SILK_BACK[0][0].replace("MPPT 16.9V   OVP", "MPPT 16.9V (JP3: 9V / 5.6V)  OVP"),) + SILK_BACK[0][1:], ("6V", 5.9, 40.5, 0.8), ("9V", 8.5, 40.5, 0.8)]
+
+# ===================== 2026-12-10 (5): gyartas elotti atnezes (valos hibatapasztalatok alapjan) =====================
+# a) RAK13302 (VD) adatlap labkiosztas: WisIO 5 = NC, 6 = 3V3_S (a modul 3,3 V tapja). Eddig csak az 5-os volt bekotve -> a radio tap nelkul maradhatott volna.
+#    Mindketto a 3V3R-re (allando 3,3 V). A mag aljzatan a 6-os (3V3) es a 3-as (GND) is bekotve.
+NETS["3V3R"].append(("J5", "6")); NETS["3V3C"].append(("J4", "6")); NETS["GND"].append(("J4", "3"))
+# b) 6 V / 9 V-os panelmod: a bemeneti soros elemek feszultsegesese tul nagy volt (Q3 SI2309CDS 450 mOhm @ 4,5 V; D1 SS210 0,85 V @ 2 A).
+#    Q3 -> WST03P06 (60 V, 110 mOhm @ 10 V), D1 -> SS34 (40 V, 0,55 V @ 3 A; zaroiranyban legfeljebb az USB 9 V-ja jut ra). Labkiosztas / tok azonos.
+PARTS["Q3"] = PARTS["Q3"][:2] + ("WST03P06", "C105166") + PARTS["Q3"][4:]
+PARTS["D1"] = PARTS["D1"][:2] + ("SS34", "C8678") + PARTS["D1"][4:]

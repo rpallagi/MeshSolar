@@ -33,7 +33,7 @@ A RAK modulok (RAK3401 core + RAK13302 1 W rádió) a JLC által beültetett Wis
   LOAD (LVD kapcsoló után) → FB1 ferrit → OUT. Indok: a RAK13302 VD akkus változata VBAT-ról saját SGM66051 boosttal csinál 5 V-ot a PA-nak,
   IO2 (WisIO 30. láb) kapcsolja; az SX1262 a 3V3 lábról (5) él (RAK VD kapcsolási rajz).
   Ellenőrzés: a v3.5 nyomvonalakkal építve a DRC csak a LOAD szakadást jelzi (a JP1 helye), minden más összeköttetés ép. Új elrendezés még nincs.
-- RAK13302 WisIO lábak (kapcsolási rajz): VBAT 1–2, GND 3–4/39–40, 3V3 5 (6 NC), EX_5V→dióda→VBUS 9, VDET 22 (NC), SPI 25–28, IO1 29 / IO3 31 (PA vezérlés), IO2 30 (boost EN), NRESET 32, BUSY 37, DIO1 38.
+- RAK13302 WisIO lábak (kapcsolási rajz): VBAT 1–2, GND 3–4/39–40, 3V3 5 (6 NC; az adatlap-táblázat szerint fordítva: 5 NC, 6 3V3_S, ezért a lapon mindkettő be van kötve), EX_5V→dióda→VBUS 9, VDET 22 (NC), SPI 25–28, IO1 29 / IO3 31 (PA vezérlés), IO2 30 (boost EN), NRESET 32, BUSY 37, DIO1 38.
 
 ## Döntések 2026-12-02 (2.)
 - 1–11 jóváhagyva: J5/J8 I2C ki (I2C közvetlenül a RAK 19/20 lábra), J4 OUT ki, LED1/LED2 ki, RT1+JP2 ki; be: 3V3 LDO (TPS7A2033PDBVR C2862740, 300 mA, 10 µVrms),
@@ -93,6 +93,11 @@ Elvégezve, eredménnyel:
   - **Árammérő (INA3221):** a két árammérő csatorna érzékelő vezetéke most közvetlenül a söntök (RS2, RS3) padjainak belső széléről indul (Kelvin-bekötés; eddig a pad sarkáról, illetve távoli pontról jött, ami több % hibát adott volna), és bemeneti szűrőt kapott: 2 × 10 Ω + 1 µF csatornánként (kb. 8 kHz). **A csatornák helyet cseréltek:** CH1 = napelemfeszültség, CH2 = terhelés árama (RS3), CH3 = akku árama (RS2). A chip hűtőpadja GND-re került.
   - **MPPT más panelhez:** JP3 forrasztható átkötés az alsó oldalon. Nyitva: 16,9 V („12 V-os”, 36 cellás panelek). „6V” oldal összeforrasztva: kb. 5,6 V (6 V-os panelek). „9V” oldal összeforrasztva: kb. 9,0 V (9 V-os panelek). A kettőt egyszerre nem szabad zárni.
   - Új alkatrészek: R44–R47 (10 Ω), C48, C49 (1 µF), R43 (200 kΩ), R48 (510 kΩ), mind 0402. Számolt értékek, mérés még nincs.
+
+- **Gyártás előtti átnézés (2026-12-10), mások valós hibái alapján** (TI fórum, RAK fórum, MeshCore / Meshtastic hibajegyek, JLCPCB leírások; részletek a `TODO.md`-ben):
+  - **RAK13302 3,3 V-os táplába:** a RAK adatlap-táblázata szerint a WisIO 6-os láb a táp (5 = NC), a korábban használt kapcsolási rajz szerint az 5-ös. Eddig csak az 5-ös volt bekötve; most mindkettő 3,3 V-on van. A mag aljzatán a 6-os (3V3) és a 3-as (GND) is bekötve.
+  - **Q3 → WST03P06, D1 → SS34:** kisebb feszültségesés a töltő előtt, főleg 6 V / 9 V-os panelnél. Lábnyom változatlan.
+  - Nem változott, de tudni kell: a BQ24650 szürkületkor pár mA-t fogyaszt az akkuból (TI SLVA829); a DW01A az akku első rákötése után csak töltőre (USB / nap) ébred; akku nélkül a töltő „leng" a próbapadon.
 
 Ismert, nem javított pontok:
 - **Via a forrasztópadban (javítva, 2026-12-10):** eredetileg 182 furat ért SMD padba vagy annak maszknyílásába (57 a pad belsejében). Most egy sem: minden furat széle legalább 0,15 mm-re van a pad rezétől, így lakk alá kerül, nem szívja el a forraszt. 168-at a `scripts/via_pullout.py` húzott ki a pad mellé rövid összekötővel (a harmadik menet rácsos kereséssel, többször megtörő csonkkal is próbálkozik). Az utolsó 14-nél a padot más vezeték zárta körül, ott a környező vezetékeket kézzel kellett átrajzolni (`scripts/via_manual.py`): LVD komparátor (U5), BMS (U2, Q5 – a két lábsor közé 0,5 mm-es furatok kerültek, a BN érzékelő vezeték egy szakasza az alsó rétegre), CH224A (a VBUS végig a felső rétegen, a CFG1 és CC1 a lábsor végén túlra), RTC (a C29 0,4 mm-rel lejjebb került), INA3221 GND, USB bemeneti C23, R41, C31 (a LED1 vezeték a C31 két padja között megy át). A két hűtőpad (BQ24650, CH224A) alatti furatok szándékosan maradtak. Ellenőrzés: `scripts/via_pad_check.py` → 0; DRC 0 hiba, 0 bekötetlen. Sima, lakkal fedett furat elég, tömött furatot nem kell rendelni. Sorrend teljes újrahuzalozás után: router → emc_changes → pcb_build → via_pullout → pcb_build → a kézi lépéseket újra kell tervezni (a `via_manual.py` a mostani huzalozás koordinátáira épül).
