@@ -86,7 +86,7 @@ Elvégezve, eredménnyel:
 - Hátoldali felirat: „12V panel” → „18V panel (Vmp > 17V)”.
 
 Ismert, nem javított pontok:
-- **Via a forrasztópadban:** kb. 57 átvezető furat (0,3 mm) SMD pad belsejében van. Rendeléskor ajánlott a „Via Covering: Epoxy Filled & Capped” opció, különben a forrasz egy része a furatba folyhat (kis padoknál gyenge kötés).
+- **Via a forrasztópadban (részben javítva, 2026-12-10):** eredetileg 182 furat ért SMD padba vagy annak maszknyílásába (57 a pad belsejében). A `scriptek/via_kihuzas.py` 159-et kihúzott a pad mellé (a furat széle ≥ 0,15 mm-re a padtól, így lakk alá kerül), rövid összekötővel; DRC utána 0 hiba, 0 bekötetlen. **23 maradt** olyan padban, amelyet a felső rétegen más vezetékek körbezárnak (RTC, CH224A, BMS, LVD komparátor, 3V3C kondenzátorok, néhány egyedi) – ezekhez a környék huzalozását kellene átrakni. Ellenőrzés: `scriptek/via_pad_ellenorzes.py`. Amíg ezek megvannak, rendeléskor ajánlott a „Via Covering: Epoxy Filled & Capped” opció. A router kapott egy NOVIA szabályt (via nem kerülhet padra) a későbbi teljes újrahuzalozáshoz, de a mostani sűrűség mellett a teljes újrahuzalozás az SHT40-nél elakadt.
 - Éjszakai szivárgás: az akku a töltő felső FET-jének diódáján át visszatáplálja a VIN / PVD ágat, ott az R34+R35 (2 × 4,7 kΩ, napelemfeszültség-mérés) kb. 0,35–0,4 mA-t fogyaszt (~10 mAh/nap). Nagyobb ellenállással az INA3221 bemeneti árama miatt pontatlanabb lenne a mérés; maradt.
 - D5 (SMF5.0A az akkun): adatlap szerint 5 V-on max. 400 µA szivárgás; 4,2 V-on jóval kevesebb, de mérni kell az első lapon.
 - CH224A: a DP/DM lába nincs bekötve (az USB adatvonal az nRF-é) → csak PD-s töltőről kér 9 V-ot, mástól 5 V marad.

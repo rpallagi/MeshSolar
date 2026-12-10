@@ -119,7 +119,7 @@ def try_move(i, hit, small=False):
                 if kind == "via" and n == net and g.centroid.distance(Q) < _T.VIA_D + 0.05: ok = False; break
             if not ok: continue
             sites += 1
-            if sites > 400: break
+            if sites > 80: break
             segs = []
             wf = min(max(node.get(0, [0.3 if d < 0.8 else 0.5])), 0.8)
             for w_try in ([wf, 0.25, 0.2] if wf > 0.25 else [wf, 0.2]):
@@ -135,7 +135,7 @@ def try_move(i, hit, small=False):
                 else: ok = False; break
             if not ok: continue
             best = (q, segs); break
-        if best or sites > 400: break
+        if best or sites > 80: break
     if best is not None and small and d == 0.5: best = (best[0], best[1], 0.5)
     if best is None and small: print(f"  (nincs megoldas: {net} {p} {own[0]}.{own[1]}; szabad via-hely: {sites}; retegek: {sorted(node)})")
     return best, own
