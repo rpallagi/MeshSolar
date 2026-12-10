@@ -101,22 +101,22 @@ Not planned: a PoE version (it should be a separate board).
 ## Before ordering
 
 - The WisBlock socket (TXGA FBB04004-F40S1003K6M, LCSC C691131, 2 pcs) was out of stock at JLCPCB and LCSC on 2026-12-10. It is RAK's own connector; Hirose DF40 does not mate.
-- Vias in solder pads: all 182 have been moved beside their pads, so every via hole is at least 0.15 mm from pad copper and covered by solder mask. 168 were moved by `scriptek/via_kihuzas.py`; the last 14 needed nearby traces redrawn by hand (`scriptek/via_kezi.py`), and C29 moved 0.4 mm. Check with `scriptek/via_pad_ellenorzes.py` (reports 0). The two thermal pads (BQ24650, CH224A) keep their vias on purpose. Plain tented vias are enough; filled vias are no longer needed.
-- `scriptek/jlc_forgatas_ellenorzes.py` checks every placement row against the JLCPCB/EasyEDA footprint (source: JLCEDA/EasyEDA official library, https://easyeda.com, https://lceda.cn). All 128 rows pass; the shield has no library footprint.
+- Vias in solder pads: all 182 have been moved beside their pads, so every via hole is at least 0.15 mm from pad copper and covered by solder mask. 168 were moved by `scripts/via_pullout.py`; the last 14 needed nearby traces redrawn by hand (`scripts/via_manual.py`), and C29 moved 0.4 mm. Check with `scripts/via_pad_check.py` (reports 0). The two thermal pads (BQ24650, CH224A) keep their vias on purpose. Plain tented vias are enough; filled vias are no longer needed.
+- `scripts/jlc_rotation_check.py` checks every placement row against the JLCPCB/EasyEDA footprint (source: JLCEDA/EasyEDA official library, https://easyeda.com, https://lceda.cn). All 128 rows pass; the shield has no library footprint.
 - Pinouts were checked against the datasheets of the exact LCSC parts. Nothing has been built or measured yet.
 
 ## Folders
 
 | folder | content |
 |---|---|
-| `nyak/` | the board: KiCad PCB, `jlcpcb/` (Gerber, BOM, CPL) |
-| `elonezetek/` | board renders (the 3D renders predate the Dec 10 EMC additions; `meshsolar_emc_top_csupasz.png` is the current bare board) |
+| `pcb/` | the board: KiCad PCB, `jlcpcb/` (Gerber, BOM, CPL) |
+| `previews/` | board renders (the 3D renders predate the Dec 10 EMC additions; `meshsolar_emc_top_bare.png` is the current bare board) |
 | `firmware/` | notes on running MeshCore on this board |
-| `scriptek/` | Python scripts that generate, route and export the board |
-| `forras/` | footprints, socket model, and the earlier v3.5 board this started from |
+| `scripts/` | Python scripts that generate, route and export the board |
+| `sources/` | footprints, socket model, and the earlier v3.5 board this started from |
 
-Most notes and file names are in Hungarian (see `README.hu.md`).
+Directory and file names are in English. Comments, variable names and console messages inside the scripts are still in Hungarian, and so are the JSON keys they exchange; the detailed design log is in `README.hu.md`. To rebuild the board: `cd scripts; PCB_DESIGN=meshsolar_design python3 pcb_build.py ../pcb ../pcb/routes.json` (needs KiCad 10 with its Python module).
 
 ## License
 
-Hardware design: [CERN-OHL-P-2.0](LICENSE) (permissive). The WisBlock socket symbol/footprint in `forras/suntastic_wisblock_aljzat/` comes from [snorkman88/suntastic](https://github.com/snorkman88/suntastic) under Apache-2.0 (own LICENSE in that folder).
+Hardware design: [CERN-OHL-P-2.0](LICENSE) (permissive). The WisBlock socket symbol/footprint in `sources/suntastic_wisblock_socket/` comes from [snorkman88/suntastic](https://github.com/snorkman88/suntastic) under Apache-2.0 (own LICENSE in that folder).

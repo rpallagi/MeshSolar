@@ -1,5 +1,7 @@
 # MeshSolarAllinOne
 
+English description: [README.md](README.md). A mappák és fájlok neve angol (2026-12-10 óta: `pcb/`, `scripts/`, `sources/`, `previews/`; a környezeti változó `PCB_DESIGN`); a scriptek belső megjegyzései és üzenetei magyarok maradtak.
+
 > A RAK13302-t a beépített LNA-ja és SAW szűrője miatt használom, nem a teljesítménye miatt: a tervezett adási teljesítmény jóval az 1 W alatt, a jogi határon belül lesz (nálam kb. 12 dBm). Angol leírás: [README.md](README.md)
 
 Egy lapos napelemes MeshCore/Meshtastic node: a Solar MPPT controller PCB v3.5 utódja, amely a RAK19007 alaplapot is kiváltja.
@@ -13,10 +15,10 @@ A RAK modulok (RAK3401 core + RAK13302 1 W rádió) a JLC által beültetett Wis
 ## Mappák
 | mappa | mi van benne |
 |---|---|
-| `forras/v3.5_kiindulo/` | a Solar MPPT controller PCB v3.5 változatlan másolata (commit f3403ae) – ebből indulunk |
-| `forras/suntastic_wisblock_aljzat/` | WisBlock-aljzat KiCad rajzjel + lábnyom + STEP (Apache-2.0, lásd NOTICE.md) |
-| `scriptek/` | a v3.5 generáló/router/gyártási scriptjei másolatban |
-| `elonezetek/`, `korabbi_verziok/` | később |
+| `sources/v3.5_baseline/` | a Solar MPPT controller PCB v3.5 változatlan másolata (commit f3403ae) – ebből indulunk |
+| `sources/suntastic_wisblock_socket/` | WisBlock-aljzat KiCad rajzjel + lábnyom + STEP (Apache-2.0, lásd NOTICE.md) |
+| `scripts/` | a v3.5 generáló/router/gyártási scriptjei másolatban |
+| `previews/`, `korabbi_verziok/` | később |
 
 ## Tények (ellenőrizve 2026-12-02)
 - RAK bolt: RAK13302 15 $ (800MHz for EU868; Battery Powered / External 5V), RAK3401 9,90 $.
@@ -25,7 +27,7 @@ A RAK modulok (RAK3401 core + RAK13302 1 W rádió) a JLC által beültetett Wis
 - RAK19007: nincs rajta 5 V-os boost; 3.3 V-ot step-down konverter csinál az akkuból/töltőből (max 750 mA). Core 40 tűs aljzat: VBAT 1–2, GND 3–4/39–40, 3V3 5–6, VBUS 9.
 
 ## Lépések
-- **2026-12-02, 5 V kivéve** (`scriptek/meshsolar_terv.py`, `nyak/`): U7 TPS61023, L2, C17, C18, C19, C20 (470 µF), R27, R28, R36, JP1, az 5 V tesztpont és a feliratok.
+- **2026-12-02, 5 V kivéve** (`scripts/meshsolar_design.py`, `pcb/`): U7 TPS61023, L2, C17, C18, C19, C20 (470 µF), R27, R28, R36, JP1, az 5 V tesztpont és a feliratok.
   LOAD (LVD kapcsoló után) → FB1 ferrit → OUT. Indok: a RAK13302 VD akkus változata VBAT-ról saját SGM66051 boosttal csinál 5 V-ot a PA-nak,
   IO2 (WisIO 30. láb) kapcsolja; az SX1262 a 3V3 lábról (5) él (RAK VD kapcsolási rajz).
   Ellenőrzés: a v3.5 nyomvonalakkal építve a DRC csak a LOAD szakadást jelzi (a JP1 helye), minden más összeköttetés ép. Új elrendezés még nincs.
@@ -37,13 +39,13 @@ A RAK modulok (RAK3401 core + RAK13302 1 W rádió) a JLC által beültetett Wis
   akku-osztó 1M/1.5M a RAK AIN0 (21) lábára (RAK19007 R3/R4); WisBlock rögzítés: 7 db RAK press-fit M1.2 távtartó (Ø2.13 furat, Ø3.2 pad; RAK „Custom PCB accessory Kit” 1.60 $ / 10 db + csavar);
   GND via-kerítés a zónák között.
 - BMS marad (ipari cellák védelem nélkül). Nincs külső I2C. LED: 1 db zöld a RAK LED1 (14) lábán, 19007-mintára (VBAT–4.7k–LED–NPN), a firmware villantja.
-- Alaprajz-javaslat: `elonezetek/alaprajz_javaslat_v1.png` (42 × ~128 mm) – jóváhagyásra vár.
+- Alaprajz-javaslat: `previews/floorplan_proposal_v1.png` (42 × ~128 mm) – jóváhagyásra vár.
 - RAK19007 geometria (STEP + rajz): core aljzat (22.0, 28.2), IO aljzat (50.5, 23.2) vízszintes; core csavarok (13.8/30.2, 2/28), IO csavarok (46.9,19.5) (58.0,23.5) (52.0,2.25);
   RAK13302 saját Ø2.8 furatai a modulon (30,2),(30,23) → alaplapon (75.0, 2.4/23.4). RAK3401: VBAT→nRF DC-DC, 3V3→flash; RST-n 10k/100nF a modulon.
 
 ## Huzalozott panel (2026-12-03)
-- Kész: `nyak/meshsolar.kicad_pcb`, 42 × 128 mm, 4 réteg. DRC: 0 hiba, 0 bekötetlen (csak 4 db starved_thermal figyelmeztetés, mint a korábbi lapokon).
-  Gyártás: `nyak/jlcpcb/` (gerber zip, BOM, CPL). Képek: `elonezetek/meshsolar_huzalozva_top.png` / `_bottom.png`.
+- Kész: `pcb/meshsolar.kicad_pcb`, 42 × 128 mm, 4 réteg. DRC: 0 hiba, 0 bekötetlen (csak 4 db starved_thermal figyelmeztetés, mint a korábbi lapokon).
+  Gyártás: `pcb/jlcpcb/` (gerber zip, BOM, CPL). Képek: `previews/meshsolar_routed_top.png` / `_bottom.png`.
 - Döntések (Roland, 2026-12-02/03):
   - NTC: 1×3 tüske + jumper (JP2, C49257): 1–2 = beépített NTC (RT1, az SHT40-sarokban, a legmesszebb a meleg alkatrészektől), 2–3 = külső NTC a sorkapcson.
   - LED: a RAK LED1 (14) lábról közvetlenül 1k-n át (a tranzisztor, R8, R27 kimaradt).
@@ -53,19 +55,19 @@ A RAK modulok (RAK3401 core + RAK13302 1 W rádió) a JLC által beültetett Wis
   - Adáskori áram (RAK13302 1 W, ~1,4–1,9 A csúcs): az akkuág méretezése elég (BMS 2× FS8205A, DW01A old ~6 A-nél; Q7 AO3416 6,5 A; LVD Q6 DMP2035U; RS3 20 mΩ 1 W;
     F1 5 A; FB1 6 A; C24 100 µF az OUTF-en). A 1,5 A-es F2 csak a USB-ágban van, a rádióáramot nem érinti. Külön puffer-kondenzátor a rádió mellé nem kell (C33 10 µF az IO-aljzatnál).
 - Aljzat 1-es láb: három forrás (RAK IO-sablon, RAK19007 rajz, RAK19007 STEP szitanyomat) egyezik; a suntastic lábnyomban a két lábsor fel van cserélve,
-  ezért saját lábnyom: `forras/WisBlock.pretty/RAK_WisBlock_Socket_40P_0.4mm.kicad_mod` (+ `RAK_Standoff_Hole_2.13`, pad 2,7 mm).
-- Huzalozás: 0,4 mm-es osztás → legyező kivezetés 0,8 mm-es via-oszlopra (`scriptek/aljzat_legyezo.py`); a mag↔rádió 10 jele kézzel „Z” alakban
-  (páratlanok In2, párosak B.Cu, `meshsolar_terv.py` végén); router: `NYAK_PARTIAL=1` hibakereső mód, legyezős aljzatnál a cél a legyező via;
-  utófeldolgozás: `python3 scriptek/utak_utofeldolgozas.py nyak/utak.json` (tartólyuk melletti GND viák törlése).
+  ezért saját lábnyom: `sources/WisBlock.pretty/RAK_WisBlock_Socket_40P_0.4mm.kicad_mod` (+ `RAK_Standoff_Hole_2.13`, pad 2,7 mm).
+- Huzalozás: 0,4 mm-es osztás → legyező kivezetés 0,8 mm-es via-oszlopra (`scripts/socket_fanout.py`); a mag↔rádió 10 jele kézzel „Z” alakban
+  (páratlanok In2, párosak B.Cu, `meshsolar_design.py` végén); router: `NYAK_PARTIAL=1` hibakereső mód, legyezős aljzatnál a cél a legyező via;
+  utófeldolgozás: `python3 scripts/routes_postprocess.py pcb/routes.json` (tartólyuk melletti GND viák törlése).
 - Rendelés előtt: a JLC beültetési előnézetben ellenőrizni a J4/J5 aljzat és az F2 forgatását.
 
 ## EMC kiegészítések (2026-12-10)
 - Indok: a kábelek (napelem, akku) antennaként kisugározhatják a töltő kapcsolási zaját a rádió antennája mellett; a lapon belüli szűrés ezt nem fogja meg.
 - **L3 közös módusú fojtó** a napelem bemenetén az FB2 ferrit helyett: TAI-TECH ACM3225F2SF-102T15 (C356828), 1 kΩ @ 100 MHz, az adatlap görbéje szerint 868 MHz-en is kb. 1 kΩ, 1,5 A, 60 V.
-  A napelem − ága (J1.1) már nem közvetlen GND, hanem a fojtón át (PVN háló, az alsó rétegen megy a fojtóhoz). Tekercsek: 1–2 és 4–3 (adatlap), saját lábnyom: `forras/Filter.pretty`.
+  A napelem − ága (J1.1) már nem közvetlen GND, hanem a fojtón át (PVN háló, az alsó rétegen megy a fojtóhoz). Tekercsek: 1–2 és 4–3 (adatlap), saját lábnyom: `sources/Filter.pretty`.
 - **RC csillapítótag helye** a kapcsolóponton (PH – R42 – C47 – GND, 0402, a Q1 és az L1 között): **nincs beültetve**. Csak akkor kell, ha a mérés csengést mutat (kiindulás: 4,7 Ω + 470 pF C0G 50 V).
 - **C45, C46: 47 pF C0G** az akku-sorkapocs + és − lábán a GND felé, a sorkapocs fölött.
-- A meglévő huzalozás megmaradt, csak a három helyen változott (`scriptek/emc_modositas.py`, a kézi utak a `meshsolar_terv.py` végén). DRC: 0 hiba, 0 bekötetlen, ugyanaz a 4 starved_thermal figyelmeztetés.
+- A meglévő huzalozás megmaradt, csak a három helyen változott (`scripts/emc_changes.py`, a kézi utak a `meshsolar_design.py` végén). DRC: 0 hiba, 0 bekötetlen, ugyanaz a 4 starved_thermal figyelmeztetés.
 - A lap ezen a gépen KiCad 10.0.8-cal (Linux) épült újra; a változatlan lap itt is ugyanazt a DRC-eredményt adta.
 - Rendelés előtt: a JLC előnézetben az L3 forgatását is ellenőrizni (a két tekercs a lap hosszirányában fusson: bal oszlop PVIN→PV, jobb oszlop PVN→GND).
 
@@ -80,13 +82,13 @@ A RAK modulok (RAK3401 core + RAK13302 1 W rádió) a JLC által beültetett Wis
 Elvégezve, eredménnyel:
 - **Lábkiosztások adatlapból** (az LCSC-szám szerinti gyártó adatlapja): mind a 13 IC és a 6 tranzisztor egyezik a kapcsolással (BQ24650, CH224A, CJ431, DW01A, FS8205A, TLV3011, XC6206, HT7550, TPS7A20, INA3221, RV-3028, SHT40, USBLC6; SI2309CDS, AO3416, DMP2035U, AO4882, MMBT5401, MMBT3904). Diódák, LED-ek polaritása rendben. Az FS8205A adatlapja nem ír lábszámot, csak rajzot (a szokásos számozással egyezik).
 - **Számítások újraszámolva:** töltési végfeszültség 4,155 V, MPPT 16,9 V, töltőáram 1,48 A, OVP 29,6 V, LVD 3,19 / 3,65 V, NTC-ablak 2,5 °C … 39 °C (indulás) / 42 °C (leállás). Feszültségtűrések rendben (FET-ek, kondenzátorok, TVS-ek, biztosítók).
-- **JLC beültetési forgatások gépi ellenőrzése** (`scriptek/jlc_forgatas_ellenorzes.py`: a JLC/EasyEDA lábnyomot a CPL szerinti helyre teszi és a lap padjaival veti össze). **4 hibát talált és javítva:** U12 (3,3 V LDO) és U13 (5 V LDO) 180°-kal, U11 (USB ESD) 90°-kal, JP2 tüskesor 90°-kal + eltolva lett volna beültetve. Most mind a 128 sor egyezik (az árnyékolóhoz nincs JLC lábnyom, az négyzetes, szimmetrikus).
+- **JLC beültetési forgatások gépi ellenőrzése** (`scripts/jlc_rotation_check.py`: a JLC/EasyEDA lábnyomot a CPL szerinti helyre teszi és a lap padjaival veti össze). **4 hibát talált és javítva:** U12 (3,3 V LDO) és U13 (5 V LDO) 180°-kal, U11 (USB ESD) 90°-kal, JP2 tüskesor 90°-kal + eltolva lett volna beültetve. Most mind a 128 sor egyezik (az árnyékolóhoz nincs JLC lábnyom, az négyzetes, szimmetrikus).
 - **Készlet (JLC, élő lekérdezés):** a zöld LED (C72043) megszűnt → ugyanaz a típus másik tekercsről: C2986059. **A WisBlock aljzat (C691131, 2 db) a JLC-nél és az LCSC-nél is 0 db** – ez a RAK saját csatlakozója (TXGA FBB04004-F40S1003K6M), a Hirose DF40 NEM jó helyette. Árnyékoló (C4365392): 128 db.
 - **DRC** (KiCad 10.0.8): 0 hiba, 0 bekötetlen, 4 ártalmatlan starved_thermal. Gerber: 4 rézréteg + maszk + paszta + szita + körvonal, furatszámok egyeznek a lappal.
 - Hátoldali felirat: „12V panel” → „18V panel (Vmp > 17V)”.
 
 Ismert, nem javított pontok:
-- **Via a forrasztópadban (javítva, 2026-12-10):** eredetileg 182 furat ért SMD padba vagy annak maszknyílásába (57 a pad belsejében). Most egy sem: minden furat széle legalább 0,15 mm-re van a pad rezétől, így lakk alá kerül, nem szívja el a forraszt. 168-at a `scriptek/via_kihuzas.py` húzott ki a pad mellé rövid összekötővel (a harmadik menet rácsos kereséssel, többször megtörő csonkkal is próbálkozik). Az utolsó 14-nél a padot más vezeték zárta körül, ott a környező vezetékeket kézzel kellett átrajzolni (`scriptek/via_kezi.py`): LVD komparátor (U5), BMS (U2, Q5 – a két lábsor közé 0,5 mm-es furatok kerültek, a BN érzékelő vezeték egy szakasza az alsó rétegre), CH224A (a VBUS végig a felső rétegen, a CFG1 és CC1 a lábsor végén túlra), RTC (a C29 0,4 mm-rel lejjebb került), INA3221 GND, USB bemeneti C23, R41, C31 (a LED1 vezeték a C31 két padja között megy át). A két hűtőpad (BQ24650, CH224A) alatti furatok szándékosan maradtak. Ellenőrzés: `scriptek/via_pad_ellenorzes.py` → 0; DRC 0 hiba, 0 bekötetlen. Sima, lakkal fedett furat elég, tömött furatot nem kell rendelni. Sorrend teljes újrahuzalozás után: router → emc_modositas → nyak_epit → via_kihuzas → nyak_epit → a kézi lépéseket újra kell tervezni (a `via_kezi.py` a mostani huzalozás koordinátáira épül).
+- **Via a forrasztópadban (javítva, 2026-12-10):** eredetileg 182 furat ért SMD padba vagy annak maszknyílásába (57 a pad belsejében). Most egy sem: minden furat széle legalább 0,15 mm-re van a pad rezétől, így lakk alá kerül, nem szívja el a forraszt. 168-at a `scripts/via_pullout.py` húzott ki a pad mellé rövid összekötővel (a harmadik menet rácsos kereséssel, többször megtörő csonkkal is próbálkozik). Az utolsó 14-nél a padot más vezeték zárta körül, ott a környező vezetékeket kézzel kellett átrajzolni (`scripts/via_manual.py`): LVD komparátor (U5), BMS (U2, Q5 – a két lábsor közé 0,5 mm-es furatok kerültek, a BN érzékelő vezeték egy szakasza az alsó rétegre), CH224A (a VBUS végig a felső rétegen, a CFG1 és CC1 a lábsor végén túlra), RTC (a C29 0,4 mm-rel lejjebb került), INA3221 GND, USB bemeneti C23, R41, C31 (a LED1 vezeték a C31 két padja között megy át). A két hűtőpad (BQ24650, CH224A) alatti furatok szándékosan maradtak. Ellenőrzés: `scripts/via_pad_check.py` → 0; DRC 0 hiba, 0 bekötetlen. Sima, lakkal fedett furat elég, tömött furatot nem kell rendelni. Sorrend teljes újrahuzalozás után: router → emc_changes → pcb_build → via_pullout → pcb_build → a kézi lépéseket újra kell tervezni (a `via_manual.py` a mostani huzalozás koordinátáira épül).
 - Éjszakai szivárgás: az akku a töltő felső FET-jének diódáján át visszatáplálja a VIN / PVD ágat, ott az R34+R35 (2 × 4,7 kΩ, napelemfeszültség-mérés) kb. 0,35–0,4 mA-t fogyaszt (~10 mAh/nap). Nagyobb ellenállással az INA3221 bemeneti árama miatt pontatlanabb lenne a mérés; maradt.
 - D5 (SMF5.0A az akkun): adatlap szerint 5 V-on max. 400 µA szivárgás; 4,2 V-on jóval kevesebb, de mérni kell az első lapon.
 - CH224A: a DP/DM lába nincs bekötve (az USB adatvonal az nRF-é) → csak PD-s töltőről kér 9 V-ot, mástól 5 V marad.
