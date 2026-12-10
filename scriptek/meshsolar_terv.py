@@ -104,7 +104,7 @@ PARTS = {
     "R41": ('Resistor_SMD', 'R_0603_1608Metric', '1k', 'C21190', 12.3, 52.0, 90),
     "C26": ('Capacitor_SMD', 'C_0603_1608Metric', '1uF 50V', 'C15849', 2.2, 36.3, 0),
     "C27": ('Capacitor_SMD', 'C_0603_1608Metric', '1uF 50V', 'C15849', 2.2, 37.85, 0),
-    "C29": ('Capacitor_SMD', 'C_0603_1608Metric', '100nF 50V', 'C14663', 2.2, 43.35, 0),
+    "C29": ('Capacitor_SMD', 'C_0603_1608Metric', '100nF 50V', 'C14663', 2.2, 43.75, 0),   # 2026-12-10: 0.4 mm-rel lejjebb, hogy az U9.4 (SDA) via a pad ala ferjen
     "C30": ('Capacitor_SMD', 'C_1206_3216Metric', '100uF 6.3V', 'C15008', 2.2, 28.7, 90),
     "J3": (KF128_LIB, 'KF128-2.54-2P', 'KF128-2.54-2P', 'C474920', 38.53, 50.5, 270),     # MeshSolar: jobb elen, kifele
     "C22": ('Capacitor_SMD', 'C_0603_1608Metric', '100nF 50V', 'C14663', 27.6, 58.2, 90),
