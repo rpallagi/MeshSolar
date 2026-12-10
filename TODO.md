@@ -59,6 +59,16 @@ Known behaviour, not changed (check on the first board):
 - Night leakage through the panel-voltage divider R34/R35 (about 0.4 mA) is still there.
 - USB PPTC F2 is rated 16 V and the TVS clamps at 12 V; a faulty PD source that outputs 20 V would trip them.
 
+## Best-practice gaps (design changes, none blocks rev A)
+
+- [ ] Charger enable from the MCU: transistor on MPPSET, charging stays on when the pin floats. Removes the 6-7 mA dusk drain and lets firmware restart a stuck charger remotely. Needs a free GPIO and firmware support.
+- [ ] Charger status visible: STAT1 / STAT2 are not connected. Add test pads or two small LEDs behind a solder jumper for bring-up.
+- [ ] Panel-voltage divider (R34/R35) moved in front of D1, so it draws nothing from the battery at night (now about 0.4 mA).
+- [ ] 100 nF footprint on MPPSET next to the charger IC.
+- [ ] Protection on the external NTC terminal (series resistor + small TVS); the wire goes straight to the charger's TS pin.
+- [ ] Charging stops above 42 C battery temperature. In a sun-heated box this can block charging at midday in summer; consider a 45 C limit.
+- [ ] Core socket pin 2 (second VBAT contact) is not connected.
+
 ## Open: first boards (bench, before a battery is connected)
 
 - [ ] Multimeter: J2 "+" / "−" against the silk, socket pin 1, VBAT, 3V3, GND.
