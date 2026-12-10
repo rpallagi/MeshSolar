@@ -1,0 +1,9 @@
+atvett szakaszok: 52, kihagyva (utkozes): 0
+   nem eri el: STAT1 LED1 1
+proba 0: elakadt: STAT1
+atvett szakaszok: 52, kihagyva (utkozes): 0
+   nem eri el: CFG1 R30 1
+proba 1: elakadt: CFG1
+atvett szakaszok: 52, kihagyva (utkozes): 0
+GND varrat-viak: 51
+kesz: 839 szakasz, 323 via, also retegen 44, belso (In2) 162 szakasz; sorrend ['CFG1', 'STAT1', 'SDA', 'SCL', 'SYS', 'BATS', 'LS', 'BAT', 'BNEG', 'BN', 'OUT', 'OUTF', 'LOAD', 'V5', 'PVIN', 'SRP', 'PV', 'PH', 'PVD', 'VIN', 'VBUS', 'HIDRV', 'LODRV', 'TLK', 'UINJ', 'CC1', 'CC2', 'DAMP', 'TSI', 'STAT2', 'LED1A', 'LED2A', 'BREV', 'VM', 'BSW', 'LVREF', 'PNPB', 'TLREF', 'VCC', 'BTST', 'REGN', 'VFB', 'RTCIN', 'RTCV', 'RTCB', 'BMSV', 'QRB', 'QRG', 'OD', 'OC', 'EN5', 'FB5', 'LVDH', 'PVM', 'GATE', 'LVDG', 'LVDIN', 'MPPSET', 'VREF', 'TS', '3V3']
