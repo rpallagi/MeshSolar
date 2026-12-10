@@ -172,7 +172,7 @@ PARTS.update({
 })
 # tesztpontok az also oldalon (nincs beultetes): halozat -> hely
 TP = {"PV": (14.0, 6.0), "VIN": (4.0, 14.0), "SYS": (30.0, 36.0), "BATS": (12.0, 51.8), "LS": (24.0, 46.2), "LOAD": (27.0, 53.2),
-      "3V3": (5.0, 36.0), "MPPSET": (9.0, 35.0), "TS": (29.0, 59.2), "SDA": (6.0, 50.2), "SCL": (9.5, 50.2)}
+      "3V3": (10.4, 46.65), "MPPSET": (9.0, 35.0), "TS": (29.0, 59.2), "SDA": (6.0, 50.2), "SCL": (9.5, 50.2)}
 TP_GND = [(35.0, 64.6), (2.0, 30.0)]
 for i, (n, (x, y)) in enumerate(TP.items()): PARTS[f"TP{i + 1}"] = TPF + (n, None, x, y, 0)
 for i, (x, y) in enumerate(TP_GND): PARTS[f"TP{len(TP) + i + 1}"] = TPF + ("GND", None, x, y, 0)
@@ -493,3 +493,21 @@ EMC_KEEP_TRACKS = [("PV", (13.15, 4.8), (10.75, 7.2))]
 EMC_DEL_VIAS = [("GND", (16.6, 1.6)), ("PV", (13.75, 5.7)), ("GND", (10.3, 1.3)), ("GND", (17.3, 21.3)), ("GND", (40.7, 40.3)), ("GND", (40.7, 43.3)), ("GND", (40.7, 46.3))]
 FIXED_TRACKS += EMC_TRACKS; FIXED_VIAS += EMC_VIAS
 SILK_TEXT = [(("+", 12.3, 7.3, 0.8, 0) if t_[:3] == ("+", 13.6, 5.2) else t_) for t_ in SILK_TEXT]      # a "+" jel az L3 / C25 padjaira esett
+
+# ===================== 2026-12-10 (2): zajvedelmi utomunka a tolto korul (Roland: "legjobb belatasod szerint") =====================
+# a) 3V3 tesztpont (TP7) ki a tolto arnyekolasa alol: az INA3221 melletti 3V3 viahoz, az also oldalon; a regi 7 mm-es ag torolve.
+# b) BQ24650 arammeres Kelvin-bekotese (adatlap 11.1): az SRP/SRN erzekelo ar eddig az L1 padjarol, ill. a SYS gerincrol indult ~8 mm-rel az RSR utan
+#    (kb. 5 mOhm rez a 27 mOhm-os soronttel sorban -> ~15 % toltoaram-hiba, homersekletfuggo). Most kozvetlenul az RSR padjainak belso szeletol indul,
+#    parban fut, a C12 / C10 / C11 szurokondenzatorok mar csak az erzekelo erre ulnek. Ehhez a CC2 jel az RSR padjai kozul atkerult az In2 retegre (2 via megszunt).
+K_TRACKS = [
+    ("3V3", (12.15, 46.65), (10.4, 46.65), 0.2, 1),
+    ("CC2", (27.5, 14.25), (27.5, 20.05), 0.2, 2), ("CC2", (27.5, 20.05), (28.6, 21.15), 0.2, 2),
+    ("SRP", (26.2, 19.6), (26.85, 20.25), 0.2), ("SRP", (26.85, 20.25), (26.85, 22.0), 0.2),
+    ("SRP", (26.3, 22.6), (25.6, 23.3), 0.2), ("SRP", (25.6, 23.3), (23.9, 23.3), 0.2), ("SRP", (23.9, 23.3), (23.3, 23.9), 0.2), ("SRP", (23.3, 23.9), (23.3, 24.2), 0.2),
+    ("SYS", (28.6, 19.6), (27.405, 20.795), 0.2), ("SYS", (27.405, 20.795), (27.405, 23.2), 0.2), ("SYS", (27.405, 23.2), (26.305, 24.3), 0.2), ("SYS", (26.305, 24.3), (25.0, 24.3), 0.2),
+    ("SYS", (24.6, 24.6), (23.4, 25.8), 0.2)]
+K_DEL_TRACK_ENDS = [("3V3", (9.95, 36.9)), ("3V3", (5.55, 36.6)), ("CC2", (27.5, 20.05)),
+                    ("SYS", (24.05, 27.25)), ("SYS", (23.6, 26.5)), ("SYS", (26.35, 25.65)), ("SYS", (25.15, 24.7)), ("SRP", (23.05, 23.9)), ("SRP", (26.25, 21.9))]
+K_DEL_VIAS = [("3V3", (5.55, 36.6)), ("CC2", (27.5, 14.25)), ("CC2", (28.6, 21.15))]
+EMC_TRACKS += K_TRACKS; EMC_DEL_TRACK_ENDS += K_DEL_TRACK_ENDS; EMC_DEL_VIAS += K_DEL_VIAS
+FIXED_TRACKS += K_TRACKS

@@ -69,6 +69,13 @@ A RAK modulok (RAK3401 core + RAK13302 1 W rádió) a JLC által beültetett Wis
 - A lap ezen a gépen KiCad 10.0.8-cal (Linux) épült újra; a változatlan lap itt is ugyanazt a DRC-eredményt adta.
 - Rendelés előtt: a JLC előnézetben az L3 forgatását is ellenőrizni (a két tekercs a lap hosszirányában fusson: bal oszlop PVIN→PV, jobb oszlop PVN→GND).
 
+## Töltő körüli utómunka (2026-12-10, második kör)
+- **3,3 V tesztpont (TP7) áthelyezve** a töltő árnyékolása alól az INA3221 mellé (10,4 / 46,65, alsó oldal). A régi, 7 mm-es 3,3 V ág a töltő zónájában megszűnt.
+- **A töltő árammérése Kelvin-bekötést kapott** (TI BQ24650 adatlap, 11.1 fejezet). Eddig az SRP érzékelő ér az L1 padjáról, az SRN a SYS gerincről indult kb. 8 mm-rel a mérőellenállás (RSR, 27 mΩ) után; a közbeeső réz (számolva kb. 5 mΩ) hozzáadódott a méréshez, vagyis a töltőáram becsülten ~15 %-kal a tervezett alatt lett volna, hőmérsékletfüggően. Most mindkét ér közvetlenül az RSR padjainak belső széléről indul, párban fut, a C12 / C10 / C11 szűrőkondenzátorok csak az érzékelő éren ülnek.
+- Ehhez a **CC2 jel** (USB-C) az RSR padjai közül átkerült az In2 rétegre; két via megszűnt.
+- Alkatrész nem változott (BOM / CPL azonos). DRC: 0 hiba, 0 bekötetlen, ugyanaz a 4 starved_thermal.
+- Nem változott, ismert eltérés: az adatlap külön analóg és táp földet kér egy pontban összekötve; itt egy közös, megszakítatlan földsík van (In1), az IC hőpadja viákkal erre ül. Négyrétegű lapon ez bevett megoldás, de mérés nem igazolta.
+
 ## Nyitott, megbeszélendő (egyenként)
 1. Tiszta 3.3 V a RAK-nak (kötelező, hiszen a 19007 kimarad) – milyen szabályzó + ferrit.
 2. Külső watchdog (TPL5010) – firmware-módosítást igényel.
