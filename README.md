@@ -14,6 +14,67 @@ Winters in Hungary are bad for solar nodes. The factory solar nodes go flat with
 
 One 4-layer PCB, 42 × 128 mm. The RAK3401 core and the RAK13302 module (battery-powered version, using its own LNA and SAW filter, no external 5 V needed) plug into WisBlock sockets, no soldering of the modules.
 
+## Block diagram
+
+```mermaid
+flowchart LR
+  subgraph IN["Inputs"]
+    PV["Solar panel<br/>Vmp &gt; 17 V, Voc &lt; 29 V"]
+    USB["USB-C<br/>PD 9 V (CH224A)"]
+  end
+
+  subgraph CHG["Charger zone (shield can)"]
+    PVP["Ferrite + TVS<br/>over-voltage cut-off 29.6 V"]
+    UPF["Polyfuse 1.5 A + TVS"]
+    MPPT["BQ24650 MPPT charger<br/>~1.5 A, shunt, INA3221 sense"]
+  end
+
+  subgraph BATT["Battery path"]
+    BMS["1S BMS<br/>DW01A + 2x FS8205A<br/>reverse-polarity FET"]
+    CELLS[("Li-ion cells<br/>fuse 5 A")]
+    NTC["NTC 100k B4250<br/>onboard or external (JP2)"]
+    LVD["Low-voltage disconnect<br/>off 3.2 V / on 3.65 V"]
+    FILT["Ferrite 6 A + 100 uF"]
+  end
+
+  subgraph RADIOZONE["Digital and radio zone"]
+    LDO["TPS7A2033<br/>low-noise 3.3 V"]
+    CORE["RAK3401 core<br/>nRF52840"]
+    RAD["RAK13302 radio<br/>SX1262 + LNA + SAW + PA"]
+    LDO5["HT7550 5 V LDO<br/>USB sense for nRF"]
+  end
+
+  subgraph MON["Monitoring on I2C"]
+    INA["INA3221<br/>V / I"]
+    SHT["SHT40<br/>temp / humidity"]
+    RTC["RV-3028 RTC<br/>own 3.3 V LDO"]
+  end
+
+  PV --> PVP --> MPPT
+  USB --> UPF --> MPPT
+  UPF --> LDO5 --> CORE
+  USB -. "D+ / D-, ESD" .-> CORE
+  NTC --> MPPT
+  MPPT --> BMS --> CELLS
+  MPPT --> LVD
+  CELLS --> LVD
+  LVD --> FILT
+  FILT -->|"VBAT"| CORE
+  FILT -->|"VBAT"| RAD
+  FILT --> LDO
+  LDO -->|"3.3 V via ferrite"| CORE
+  LDO -->|"3.3 V via ferrite"| RAD
+  CORE <-->|"SPI, IO1-IO4, BUSY, DIO1"| RAD
+  LDO --> INA
+  LDO --> SHT
+  CELLS --> RTC
+  CORE <-->|"I2C"| INA
+  CORE <-->|"I2C"| SHT
+  CORE <-->|"I2C"| RTC
+```
+
+The charger (the only switching converter) is at one end of the board, the radio at the other, with a GND via fence between them. The battery feeds the RAK modules directly through the low-voltage disconnect and a ferrite filter. Simplified: bias, test points and small passives are left out.
+
 ## Design goals
 
 - **Low RF noise for the radio.** The MPPT charger is the only switching converter on the board. It sits under a shield can at the far end from the radio. Solid ground plane (layer 2), GND via fence between the zones, a low-noise 3.3 V LDO (TPS7A2033), ferrite filtering on the module supply, no traces under the radio module.
