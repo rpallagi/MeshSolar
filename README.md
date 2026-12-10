@@ -33,6 +33,7 @@ Not planned: a PoE version (it should be a separate board).
 - RF layout and noise, especially the charger–radio separation.
 - Power path: the BMS, LVD switch, 5 A fuse and ferrite are sized for the module's full 1 W transmit (about 1.4–1.9 A from the battery, my estimate, not measured). At the intended low power there is a large margin.
 - Energy budget (battery and panel size for a Hungarian winter) at the low transmit power: not yet calculated or measured.
+- Firmware: stock MeshCore `RAK_3401` works on the pins, but the INA3221 needs a build flag for the 20 mΩ shunts, and the configured TX power may not equal the antenna power with the RAK13302. See [firmware/README.md](firmware/README.md).
 - Check the JLCPCB assembly preview: rotation of the two WisBlock sockets (J4, J5) and fuse F2.
 - Anything I got wrong.
 
@@ -42,6 +43,7 @@ Not planned: a PoE version (it should be a separate board).
 |---|---|
 | `nyak/` | the board: KiCad PCB, `jlcpcb/` (Gerber, BOM, CPL) |
 | `elonezetek/` | board renders |
+| `firmware/` | notes on running MeshCore on this board |
 | `scriptek/` | Python scripts that generate, route and export the board |
 | `forras/` | footprints, socket model, and the earlier v3.5 board this started from |
 
