@@ -24,7 +24,7 @@ issue tracker and changelog were used. No part of that design was copied.
 - [ ] C13 (DW01A supply filter) sits 5.6 mm from U2. Electrically correct, but closer is better. No free space now; revisit if the BMS area is re-routed.
 - [ ] INA3221 inputs have no RC filter (that project added 10 Ω + 1 µF per channel in its v0.4). Start with averaging in firmware; add the filter in a later revision only if readings are noisy next to the charger.
 - [ ] Optional solder jumpers for other panel voltages (MPPT set-point is fixed at 16.9 V for 18 V panels).
-- [ ] Interactive BOM (HTML) for hand rework and debugging. Needs the InteractiveHtmlBom tool, not installed here.
+- [x] Interactive BOM: `previews/meshsolar_ibom.html` (download and open in a browser). Regenerate after board changes.
 - [ ] Translate comments and console messages in `scripts/` to English.
 - [ ] Energy budget for winter at 12 dBm.
 - [ ] Mounting holes: confirm spacing against the aluminium bracket before ordering.
@@ -68,7 +68,7 @@ Csak a hibajegyeik és a változástörténetük tanulságait vettük át, a ter
 - C13 közelebb az akkuvédő chiphez (most 5,6 mm), ha a környéket újra kell huzalozni.
 - Szűrő az árammérő bemenetein csak akkor, ha a mérés zajos; előbb a firmware-ben átlagolás.
 - Választható napelemfeszültség forrasztható átkötéssel (most fixen 18 V-os panelre).
-- Interaktív alkatrészlista (HTML) a kézi javításhoz – a hozzá való eszköz itt nincs telepítve.
+- Kész: interaktív alkatrészlista, `previews/meshsolar_ibom.html` (letöltve, böngészőben nyílik). A lap módosítása után újra kell generálni.
 - A scriptek megjegyzéseinek és üzeneteinek angolra fordítása.
 - Téli energiamérleg 12 dBm-en.
 - Rögzítőfuratok távolsága az alumínium tartóhoz.

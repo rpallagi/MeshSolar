@@ -106,6 +106,7 @@ Not planned: a PoE version (it should be a separate board).
 - Pinouts were checked against the datasheets of the exact LCSC parts. Nothing has been built or measured yet.
 - Do not accept automatic part substitutions at the assembler; compare any replaced line with the BOM. Running from USB without a battery is not supported.
 - Open items and the first-board bench checklist are in [TODO.md](TODO.md).
+- Interactive BOM for hand rework: download `previews/meshsolar_ibom.html` and open it in a browser (made with InteractiveHtmlBom, MIT licence; regenerate with `generate_interactive_bom.py pcb/meshsolar.kicad_pcb --include-tracks --include-nets`).
 
 ## Folders
 
