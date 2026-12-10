@@ -14,7 +14,7 @@ from shapely.strtree import STRtree
 D = sys.argv[1]; O = 100.0; W, H = _T.BOARD
 CLR, H2H, MASK = 0.2, 0.25, 0.25                 # rez-rez, furat-furat, furat szele a pad szeletol
 SKIP_PADS = {("U8", "11"), ("U1", "17")}          # hutopad alatti via: szandekos (hoelvezetes)
-EPS = 0.004
+EPS = -0.02                                      # tartalek a kor-kozelites es a kerekites miatt (a DRC pontosan 0.2-nel mar hibat jelez)
 b = pcbnew.LoadBoard(os.path.join(D, _T.NAME + ".kicad_pcb"))
 J = json.load(open(os.path.join(D, "utak.json")))
 
@@ -87,6 +87,7 @@ def try_move(i, hit):
         """a -> q a megadott retegen: egyenes, vagy egy toressel (a koztes pont a kezdopont koruli gyurukon)"""
         def free(pts):
             s = LineString(pts).buffer(w / 2)
+            if not BOARD_OK.contains(s): return False
             if not clear_shape(s, {L}, net, objs, tree): return False
             if net != "GND" and L in (1, 2) and any(g.intersects(s) and k not in in_keep and L in Ls for k, (g, Ls) in enumerate(KEEP)): return False
             return True
